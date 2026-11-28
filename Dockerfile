@@ -25,8 +25,8 @@ ARG proKey=""
 ARG offlinekey=""
 
 # The production bundle needs the licence; -Pai brings the model's library into the jar, and the
-# model answers when the container is given OPENAI_API_KEY. A container that gets no key must be
-# built without it, or it does not start: --build-arg mavenprofiles=production
+# model answers when the container is given OPENAI_API_KEY. Without the key the assistant is not
+# offered, D-281; --build-arg mavenprofiles=production leaves the library out altogether.
 ARG mavenprofiles=production,ai
 RUN --mount=type=cache,target=/root/.m2 \
     --mount=type=secret,id=proKey \

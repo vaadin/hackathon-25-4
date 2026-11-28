@@ -62,7 +62,7 @@ class AssistantPanelBrowserlessTest {
             }
         };
         var providers = new AssistantProviders(new StaticApplicationContext().getBeanProvider(ChatModel.class),
-                false, false) {
+                false, false, "") {
             @Override
             public LLMProvider create(String unrecorded) {
                 return scripted;

@@ -35,7 +35,7 @@ The chat panel on the internal screens, its tools over the measured data, the im
 | The model calling tools past the limit | The gave up sentence with the count |
 | An image with no readable id | The assistant says what it could not read and asks for the id |
 | No model, development or tests | The recorded answers reply, and the panel says it is recorded answers |
-| No model, production build | No Assistant button, no ask on the advisories list, no fill on the workbench, D-236 |
+| No model, production build, or a build with the model and no key | No Assistant button, no ask on the advisories list, no fill on the workbench, D-236, D-281 |
 
 ## Acceptance criteria
 
@@ -70,6 +70,7 @@ The chat panel on the internal screens, its tools over the measured data, the im
 | AST-07 | `-Pai` with a key | The canonical question, tagged live-ai and excluded from the gate per `08-testing.md` | An answer grounded in a tool call arrives | unit | `LiveAssistantTest` |
 | AST-08 | A pasted GHSA paragraph, mock provider | AI fill on the workbench | The supported fields fill with markers, nothing saved | browserless | `WorkbenchAiBrowserlessTest` |
 | AST-09 | One session | 31 prompts inside 10 minutes, then later | The 31st refused, admitted again after the window; 40 messages kept | unit | `AssistantHistoryTest` |
+| AST-10 | The model built and no key given | Asking whether the model is live | Not live, so nothing is offered in production; with a key it is | unit | `AssistantProvidersTest` |
 
 ## Still open
 

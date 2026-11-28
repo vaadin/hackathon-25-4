@@ -25,13 +25,22 @@ public class AssistantProviders {
     private final ObjectProvider<ChatModel> model;
     private final boolean liveAllowed;
     private final boolean recordedAllowed;
+    private final boolean keyGiven;
 
+    /**
+     * The model counts only with a key: Spring AI builds the OpenAI model from
+     * the {@code ai} profile alone and reads {@code OPENAI_API_KEY} at the first
+     * call, so an image built with the model and given no key would offer an
+     * assistant that fails at every question, D-281.
+     */
     public AssistantProviders(ObjectProvider<ChatModel> model,
             @Value("${securitystatus.assistant.live:true}") boolean liveAllowed,
-            @Value("${securitystatus.assistant.recorded:false}") boolean recordedAllowed) {
+            @Value("${securitystatus.assistant.recorded:false}") boolean recordedAllowed,
+            @Value("${spring.ai.openai.api-key:${OPENAI_API_KEY:}}") String key) {
         this.model = model;
         this.liveAllowed = liveAllowed;
         this.recordedAllowed = recordedAllowed;
+        this.keyGiven = !key.isBlank();
         if (live()) {
             LOG.info("Assistant: the live model answers, {}", model.getIfAvailable().getClass().getSimpleName());
         } else {
@@ -55,7 +64,7 @@ public class AssistantProviders {
 
     /** Whether the surfaces talk to a real model. */
     public boolean live() {
-        return liveAllowed && model.getIfAvailable() != null;
+        return liveAllowed && keyGiven && model.getIfAvailable() != null;
     }
 
     /**
@@ -66,7 +75,7 @@ public class AssistantProviders {
      *            recording of
      */
     public LLMProvider create(String unrecorded) {
-        ChatModel chat = liveAllowed ? model.getIfAvailable() : null;
+        ChatModel chat = live() ? model.getIfAvailable() : null;
         if (chat == null) {
             return new CassetteLLMProvider(unrecorded);
         }
