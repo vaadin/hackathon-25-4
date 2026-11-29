@@ -69,7 +69,7 @@ A scanner report dropped in, read on the server, and answered:
 
 ![A scanner report uploaded and triaged](demo/video/scan-triage.gif)
 
-That is the moment worth seeing. The whole of each walk is a video, which GitHub will not play inside this page and offers as a download: [the customer half](demo/video/customer.mp4), 1:08, and [the team half](demo/video/team.mp4), 2:40.
+That is the moment worth seeing. The whole of each walk is a video, which GitHub will not play inside this page and offers as a download: [the customer half](demo/video/customer.mp4), 1:08, and [the team half](demo/video/team.mp4), 0:51.
 
 All of it is made by the two scripts in `demo/`, against the committed fixtures rather than live data, so every number is the same on every run, and neither of them presses anything that writes.
 
