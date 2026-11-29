@@ -4,7 +4,7 @@ Reviewed on 2026-11-20 against the application in development mode on 8080, read
 
 ## What could and could not be compared
 
-The epic shows three things to a reader: the measured chip, a skeletal card per line on home, and a list of machine files on the internal front door. The reference home page and the reference explorer both sit behind a sign in gate, which was not circumvented, so there is no `reference-*.png` here and nothing below is a side by side comparison. That is P-03 in `NEEDS-A-PERSON.md`. The screenshots are 1200 by 997, the size of the automated browser's window, and not the 1920 by 1080 the procedure asks for.
+The epic shows three things to a reader: the measured chip, a skeletal card per line on home, and a list of machine files on the internal front door. The reference home page and the reference explorer both sit behind a sign in gate, which was not circumvented, so there is no `reference-*.png` here and nothing below is a side by side comparison. That is P-03 in `specs/implementation/NEEDS-A-PERSON.md`. The screenshots are 1200 by 997, the size of the automated browser's window, and not the 1920 by 1080 the procedure asks for.
 
 ## The support engineer
 

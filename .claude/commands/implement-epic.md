@@ -4,7 +4,7 @@ Nobody is watching and nobody can answer. Never stop to ask. When a choice is ne
 
 ## Before anything
 
-1. Read `CLAUDE.md`, `NEXT.md`, `DECISIONS.md`, `specs/00-overview.md`.
+1. Read `CLAUDE.md`, `specs/implementation/NEXT.md`, `specs/implementation/DECISIONS.md`, `specs/00-overview.md`.
 2. Read `specs/user-stories/epic-<NN>-*.md`, the feature document it points at, and every numbered spec either of them names.
 3. Read `specs/issues/README.md`. It is the procedure for findings.
 4. Run `git status` and `./mvnw verify`. Start from a clean tree and a green gate. If either is not so, fix that first and say so in the report.
@@ -31,17 +31,17 @@ This machine has `OPENAI_API_KEY` in the environment, and the `ai` profile of `p
 
 ## Save as you go
 
-A session can be cut at any moment and whatever lives only in your head is lost. Write each decision row, feedback row and `NEEDS-A-PERSON.md` row when it happens, not at the end. After each story, bring `NEXT.md` up to date with what now exists and the traps just learned. Keep `git status` free of tool output such as `.playwright-mcp/`.
+A session can be cut at any moment and whatever lives only in your head is lost. Write each decision row, feedback row and `specs/implementation/NEEDS-A-PERSON.md` row when it happens, not at the end. After each story, bring `specs/implementation/NEXT.md` up to date with what now exists and the traps just learned. Keep `git status` free of tool output such as `.playwright-mcp/`.
 
 ## Decisions
 
-Every choice a person would have been asked about goes into `DECISIONS.md` as the next numbered row: what, why, the alternative, and how to revert it. Missing data, ambiguous wording in a spec, a trade between two readings, a scope cut, a dependency added, a spec sentence that could not be met as written. Never renumber and never delete a row.
+Every choice a person would have been asked about goes into `specs/implementation/DECISIONS.md` as the next numbered row: what, why, the alternative, and how to revert it. Missing data, ambiguous wording in a spec, a trade between two readings, a scope cut, a dependency added, a spec sentence that could not be met as written. Never renumber and never delete a row.
 
 When the spec cannot be met as written, do the nearest honest thing, record the decision, and do not edit the spec to match.
 
 ## What only a person can do
 
-Some things cannot be done unattended: a credential or a key nobody gave, a licence, a look at something behind a sign in, a judgment of taste, an interactive session. Do not stop for them and do not fake them. Do everything around it, add the next numbered row to `NEEDS-A-PERSON.md` saying what is needed, why, and what was done instead, and go on. Those are done at the end, with a person.
+Some things cannot be done unattended: a credential or a key nobody gave, a licence, a look at something behind a sign in, a judgment of taste, an interactive session. Do not stop for them and do not fake them. Do everything around it, add the next numbered row to `specs/implementation/NEEDS-A-PERSON.md` saying what is needed, why, and what was done instead, and go on. Those are done at the end, with a person.
 
 ## Findings
 
@@ -57,10 +57,10 @@ Everything written is in English: code, documents, commit messages. In prose nev
 
 1. `./mvnw clean verify`, and `./mvnw clean verify -Pit` if the epic has an `*IT`. Both green.
 2. Tick the checkboxes that are genuinely true, in the epic file and the feature document. `SpecConsistencyTest` makes a fully ticked story a claim the build checks.
-3. Rewrite `NEXT.md`: where the work stopped, what is next, what exists now, the traps learned. Keep the traps of earlier epics that still apply.
+3. Rewrite `specs/implementation/NEXT.md`: where the work stopped, what is next, what exists now, the traps learned. Keep the traps of earlier epics that still apply.
 4. Two commits, never pushed:
    - `Epic NN: <name>`, with the implementation, the tests, and the ticked checkboxes.
-   - `Record epic NN: <what>`, with `NEXT.md`, `DECISIONS.md`, the reviews, the feedback files and `specs/issues/`.
+   - `Record epic NN: <what>`, with `specs/implementation/NEXT.md`, `specs/implementation/DECISIONS.md`, the reviews, the feedback files and `specs/issues/`.
 
    A title, and at most two sentences saying why. No attribution line, no co author line.
 5. Confirm `git status` is clean and nothing listens on 8080 or 8081.

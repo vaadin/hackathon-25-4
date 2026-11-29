@@ -12,9 +12,9 @@ Nothing is copied from the JavaScript code. It was read for behaviour only.
 ## How it was built
 
 1. **Specifications first.** One prompt in plan mode produced `specs/`: an overview, the cross cutting documents and thirteen epics with acceptance criteria and named test cases. The brief is `specs/PROMPT.md`. The specs carried one standing order: write down every bug, missing API and workaround as you hit it.
-2. **Thirteen epics, unattended.** One agent session per epic, from 20 to 22 November, each closing with its gate green and every decision it took on its own written to `DECISIONS.md`, with how to revert it.
+2. **Thirteen epics, unattended.** One agent session per epic, from 20 to 22 November, each closing with its gate green and every decision it took on its own written to `specs/implementation/DECISIONS.md`, with how to revert it.
 3. **Aligned with the live prototype.** Seven more sessions compared every screen with the live pages on the same data and moved the app to the prototype's layout and wording.
-4. **Polished by hand.** With the dev loop running, view by view in the browser and on a phone, through `DECISIONS.md` and `NEEDS-A-PERSON.md` together with the agent.
+4. **Polished by hand.** With the dev loop running, view by view in the browser and on a phone, through `specs/implementation/DECISIONS.md` and `specs/implementation/NEEDS-A-PERSON.md` together with the agent.
 5. **Findings to issues.** Every row in `specs/FEEDBACK-25.4.md` was reduced to a minimal project, searched for duplicates and posted only after review. The pipeline is `specs/issues/README.md`.
 
 ## Running it
@@ -26,13 +26,13 @@ Nothing is copied from the JavaScript code. It was read for behaviour only.
 OPENAI_API_KEY=... ./mvnw    # the assistant with a live model, the ai profile turns on by itself
 ```
 
-Every page asks for a sign in. Use `team` / `team` for the team's pages or `guest` / `guest` for a reader without the role; they are demo accounts of the default `demo` profile and they are in the source on purpose. Against vaadin.com's own single sign on, run the `cas` profile instead, where a verified vaadin.com email is what grants the team role. Without a key the assistant replays recorded answers in development and is not offered in production. `DEMO.md` is the walk through, and [Running it in detail](#running-it-in-detail) at the end covers the dev loop, mock data, keys and production.
+Every page asks for a sign in. Use `team` / `team` for the team's pages or `guest` / `guest` for a reader without the role; they are demo accounts of the default `demo` profile and they are in the source on purpose. Against vaadin.com's own single sign on, run the `cas` profile instead, where a verified vaadin.com email is what grants the team role. Without a key the assistant replays recorded answers in development and is not offered in production. `specs/implementation/DEMO.md` is the walk through, and [Running it in detail](#running-it-in-detail) at the end covers the dev loop, mock data, keys and production.
 
 ## How to use it
 
 The pictures on this page predate the restyle to the prototype's look of 28 November, D-264 to D-278, so the screens now look closer to the live prototype than they show.
 
-Two halves behind one sign in. A customer asks one question and gets an answer; the security team reads the measurements behind every answer and writes the verdicts that produce them. The walk below is the two minute version of `DEMO.md`.
+Two halves behind one sign in. A customer asks one question and gets an answer; the security team reads the measurements behind every answer and writes the verdicts that produce them. The walk below is the two minute version of `specs/implementation/DEMO.md`.
 
 ### As a customer
 
@@ -156,9 +156,9 @@ Five more findings died on the way: three were already documented, two were alre
 | --- | --- |
 | `specs/` | The contract, written before the code. Start at `specs/00-overview.md` |
 | `specs/FEEDBACK-25.4.md`, `specs/FEEDBACK-PLATFORM.md` | Every missing API, bug and workaround, in 25.4 and older |
-| `DECISIONS.md` | 278 decisions, each with why and how to revert it |
-| `REPORT.md` | How the build went, the timeline, the comparison with the originals, what is not done |
-| `DEMO.md` | The demo, step by step |
+| `specs/implementation/DECISIONS.md` | 278 decisions, each with why and how to revert it |
+| `specs/implementation/REPORT.md` | How the build went, the timeline, the comparison with the originals, what is not done |
+| `specs/implementation/DEMO.md` | The demo, step by step |
 | `DEVELOPMENT.md` | Development notes, the licence, removing the team |
 
 ## Running it in detail
@@ -179,7 +179,7 @@ Use one or the other: both take port 8080. To pass environment variables or Mave
 
 By default the application reads the real data, the JSON vaadin/cve-status publishes at `https://vaadin.github.io/cve-status/`, and revalidates it every 15 minutes.
 
-For mock data, serve the test fixtures and point the application at them. The numbers are then fixed, measured on 2026-11-21, which is what `DEMO.md` describes:
+For mock data, serve the test fixtures and point the application at them. The numbers are then fixed, measured on 2026-11-21, which is what `specs/implementation/DEMO.md` describes:
 
 ```bash
 mkdir -p /tmp/pages && ln -sfn "$PWD/src/test/resources/pages" /tmp/pages/cve-status
@@ -208,7 +208,7 @@ OPENAI_API_KEY=... java -jar target/security-status-*.jar
 
 The key is needed at build time too, because it is what brings the model's library into the jar. Not production ready yet:
 
-- **The single sign on has never met the real server.** The `cas` profile is built and tested against a stubbed ticket validator only. What it still needs from the vaadin.com web team is P-21 in `NEEDS-A-PERSON.md`: the service path, whether CAS releases `emailAddressVerified`, single log out, and the customer rule.
+- **The single sign on has never met the real server.** The `cas` profile is built and tested against a stubbed ticket validator only. What it still needs from the vaadin.com web team is P-21 in `specs/implementation/NEEDS-A-PERSON.md`: the service path, whether CAS releases `emailAddressVerified`, single log out, and the customer rule.
 - **Drafts live in an H2 file on the local disk.** More than one instance, or a container without a mounted volume, loses them; production needs a shared database.
 - **The versions are prereleases.** Vaadin 25.4.0-beta2 and Spring Boot 4.2.0-RC2, from the prerelease repository, and the Docker base images are not pinned by digest. P-22.
 

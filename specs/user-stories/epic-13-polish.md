@@ -29,7 +29,7 @@
 ### US-13.3: The record
 
 **Tasks:**
-- [x] `DEMO.md`, `REPORT.md`, `NEXT.md`
+- [x] `specs/implementation/DEMO.md`, `specs/implementation/REPORT.md`, `specs/implementation/NEXT.md`
 - [x] `specs/FEEDBACK-25.4.md` reconciled against `specs/issues/`
 
 **Verified by:** reading them

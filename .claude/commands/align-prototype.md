@@ -18,8 +18,8 @@ Everything in `.claude/commands/implement-epic.md` holds as well: never stop to 
 5. Data the prototype shows and the published JSON does not carry: a data needs row in `specs/FEEDBACK-25.4.md`, nothing invented. Rule 4 still outranks layout.
 6. Spec: rewrite the screen's feature document to describe the prototype's layout and contents. A requirement that neither the prototype has nor the app implements is removed, with a decision row naming it. Update `specs/05-theming.md` or `specs/03-architecture.md` when a shell or a route changes.
 7. Pending items:
-   - A `NEEDS-A-PERSON.md` row the prototype answers is marked resolved in its own text, saying how. It is never deleted.
-   - A `DECISIONS.md` row the prototype confirms or contradicts gets a new row that confirms or supersedes it, and the old row is annotated with the new number. It is never deleted.
+   - A `specs/implementation/NEEDS-A-PERSON.md` row the prototype answers is marked resolved in its own text, saying how. It is never deleted.
+   - A `specs/implementation/DECISIONS.md` row the prototype confirms or contradicts gets a new row that confirms or supersedes it, and the old row is annotated with the new number. It is never deleted.
 8. Tests move with the structure. Update the browserless tests and ITs that assert it. `AbsenceSweepBrowserlessTest` and `SpecConsistencyTest` stay green.
 9. Before committing, run `grep -rn -i` over the whole repository for both account names, and for the domains they use, and get no match.
 
@@ -27,7 +27,7 @@ Everything in `.claude/commands/implement-epic.md` holds as well: never stop to 
 
 - Run both gates with the key removed, both green.
 - Tick the checkboxes only where true.
-- Bring `NEXT.md` up to date.
+- Bring `specs/implementation/NEXT.md` up to date.
 - Make two commits, not pushed:
   - `Align <screens> with the prototype`
   - `Record the <screens> comparison`
@@ -37,7 +37,7 @@ The final report states:
 
 - what moved, what was added, and what stayed as an app extra;
 - every decision row added, confirmed or superseded;
-- every `NEEDS-A-PERSON.md` row resolved;
+- every `specs/implementation/NEEDS-A-PERSON.md` row resolved;
 - every data gap;
 - the exact gate counts;
 - anything left undone.

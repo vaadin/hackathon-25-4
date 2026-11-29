@@ -2,7 +2,7 @@
 
 A rebuild of the two cve-status JavaScript apps as one Vaadin 25.4 application, built specification first. Read `specs/` before writing code. The specifications are the source of truth, not this file and not the existing code.
 
-Start at `NEXT.md` when it exists: where the work stopped, what to do next, and the traps that are already known.
+Start at `specs/implementation/NEXT.md` when it exists: where the work stopped, what to do next, and the traps that are already known.
 
 ## Stack
 
