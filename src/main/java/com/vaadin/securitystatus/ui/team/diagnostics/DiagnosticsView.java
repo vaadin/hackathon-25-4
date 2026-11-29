@@ -11,9 +11,11 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -27,8 +29,10 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.dashboard.Dashboard;
 import com.vaadin.flow.component.dashboard.DashboardWidget;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Section;
 import com.vaadin.flow.component.html.Table;
 import com.vaadin.flow.component.html.TableRow;
@@ -150,6 +154,8 @@ public final class DiagnosticsView extends Composite<Div> {
     private final ValueSignal<Boolean> editing = new ValueSignal<>(false);
     private final ValueSignal<List<Card>> absent = new ValueSignal<>(List.of());
     private final ValueSignal<@Nullable ExtendedClientDetails> client = new ValueSignal<>(null);
+    /** The prompts whose request is open in the assistant card. */
+    private final Set<Long> openedPrompts = new HashSet<>();
     private final ValueSignal<int[]> viewport = new ValueSignal<>(new int[0]);
 
     public DiagnosticsView(DiagnosticsCounters counters, CspViolations violations, AssistantTail tail,
@@ -441,11 +447,48 @@ public final class DiagnosticsView extends Composite<Div> {
                 row.addDataCell(entry.user());
                 row.addDataCell(getTranslation("diagnostics.assistant.kind."
                         + entry.kind().name().toLowerCase(Locale.ROOT)));
-                row.addDataCell(entry.text()).addClassName("diagnostics-text");
+                AssistantTail.Sent sent = entry.sent();
+                if (sent == null) {
+                    row.addDataCell(entry.text()).addClassName("diagnostics-text");
+                } else {
+                    row.addDataCell(sentFold(entry.number(), entry.text(), sent)).addClassName("diagnostics-text");
+                }
             }
             section.add(table);
         });
         return section;
+    }
+
+    /**
+     * A prompt as it was typed, opening on what went to the model: the system
+     * prompt, the turn's context, the tools, the message and the attachments,
+     * each only when the request carried it, D-283. Which ones are open
+     * survives the redraw a new entry causes.
+     */
+    private Details sentFold(long number, String typed, AssistantTail.Sent sent) {
+        var body = css(new Div(), "diagnostics-sent");
+        sentPart(body, "diagnostics.assistant.sent.system", sent.system());
+        sentPart(body, "diagnostics.assistant.sent.context", sent.context());
+        sentPart(body, "diagnostics.assistant.sent.tools", String.join(", ", sent.tools()));
+        sentPart(body, "diagnostics.assistant.sent.message", sent.message());
+        sentPart(body, "diagnostics.assistant.sent.attachments", String.join("\n", sent.attachments()));
+        var fold = css(new Details(typed, body), "diagnostics-sent-fold");
+        fold.setOpened(openedPrompts.contains(number));
+        fold.addOpenedChangeListener(change -> {
+            if (change.isOpened()) {
+                openedPrompts.add(number);
+            } else {
+                openedPrompts.remove(number);
+            }
+        });
+        return fold;
+    }
+
+    private void sentPart(Div body, String key, String text) {
+        if (!text.isBlank()) {
+            body.add(css(new Paragraph(getTranslation(key)), "diagnostics-sent-label"),
+                    css(new Pre(text), "diagnostics-sent-text"));
+        }
     }
 
     private Section clientPanel() {

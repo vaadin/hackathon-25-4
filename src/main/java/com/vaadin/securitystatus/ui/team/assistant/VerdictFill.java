@@ -67,7 +67,8 @@ final class VerdictFill extends Composite<Div> {
                         .setHigh(getTranslation("workbench.fill.marker.high"))
                         .setMedium(getTranslation("workbench.fill.marker.medium"))
                         .setLow(getTranslation("workbench.fill.marker.low"))));
-        orchestrator = AIOrchestrator.builder(providers.create(getTranslation("workbench.fill.unrecorded")),
+        orchestrator = AIOrchestrator.builder(providers.create(getTranslation("workbench.fill.unrecorded"),
+                request -> tail.sent("form", user, request)),
                 Prompts.text(Prompts.FORM))
                 .withController(controller)
                 .withRequestInterceptor(event -> {

@@ -8,6 +8,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.ai.common.AIAttachment;
 import com.vaadin.flow.component.ai.common.ChatMessage;
 import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LLMProvider.LLMRequest;
 import com.vaadin.flow.component.messages.MessageListItem;
 import com.vaadin.securitystatus.data.FixturePages;
 import com.vaadin.securitystatus.team.assistant.AssistantHistory;
@@ -64,7 +66,7 @@ class AssistantPanelBrowserlessTest {
         var providers = new AssistantProviders(new StaticApplicationContext().getBeanProvider(ChatModel.class),
                 false, false, "") {
             @Override
-            public LLMProvider create(String unrecorded) {
+            public LLMProvider create(String unrecorded, Consumer<LLMRequest> sent) {
                 return scripted;
             }
         };

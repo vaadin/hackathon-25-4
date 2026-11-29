@@ -1,5 +1,7 @@
 package com.vaadin.securitystatus.team.assistant;
 
+import java.util.function.Consumer;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ChatModel;
@@ -8,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LLMProvider.LLMRequest;
 import com.vaadin.flow.component.ai.provider.SpringAILLMProvider;
 import com.vaadin.flow.server.VaadinService;
 
@@ -73,14 +76,14 @@ public class AssistantProviders {
      * @param unrecorded
      *            what the cassette provider says to a question it has no
      *            recording of
+     * @param sent
+     *            told every request as it goes to the model, D-283
      */
-    public LLMProvider create(String unrecorded) {
+    public LLMProvider create(String unrecorded, Consumer<LLMRequest> sent) {
         ChatModel chat = live() ? model.getIfAvailable() : null;
-        if (chat == null) {
-            return new CassetteLLMProvider(unrecorded);
-        }
         // Streaming, the default: the answer arrives through push, which the
         // application already has, and the request thread is never held.
-        return new SpringAILLMProvider(chat);
+        LLMProvider provider = chat == null ? new CassetteLLMProvider(unrecorded) : new SpringAILLMProvider(chat);
+        return new RecordingLLMProvider(provider, sent);
     }
 }

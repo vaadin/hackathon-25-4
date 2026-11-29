@@ -15,6 +15,8 @@ import org.springframework.security.test.context.support.WithMockUser;
 
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.ai.common.AIAttachment;
+import com.vaadin.flow.component.ai.provider.LLMProvider.LLMRequest;
 import com.vaadin.flow.component.ai.provider.ToolException;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Paragraph;
@@ -72,7 +74,30 @@ class AssistantBrowserlessTest extends SpringBrowserlessTest {
     @Test
     void the_default_build_runs_the_cassette_provider_and_the_banner_says_so() {
         assertThat(providers.live()).isFalse();
-        assertThat(providers.create("x")).isInstanceOf(CassetteLLMProvider.class);
+        // A question no cassette holds gets the sentence it was created with, which only the cassette provider says.
+        LLMRequest question = new LLMRequest() {
+            @Override
+            public String userMessage() {
+                return "Nothing was recorded for this";
+            }
+
+            @Override
+            public List<AIAttachment> attachments() {
+                return List.of();
+            }
+
+            @Override
+            public String systemPrompt() {
+                return "";
+            }
+
+            @Override
+            public Object[] tools() {
+                return new Object[0];
+            }
+        };
+        assertThat(String.join("", providers.create("x", request -> {
+        }).stream(question).collectList().block())).isEqualTo("x");
         assertThat($(Paragraph.class).withClassName("assistant-mock").single().getText())
                 .startsWith("Recorded answers: no model is configured here");
     }

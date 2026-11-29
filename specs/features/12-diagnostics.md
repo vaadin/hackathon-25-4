@@ -9,6 +9,7 @@ The view that proves the 25.4 lifecycle events on real traffic. The contract is 
 - A service init listener registers navigation started and ended with their outcomes, request ended, and session start and end. Policy violations and assistant exchanges reach the view through signals of their own, D-151.
 - A singleton holds the counters as signals: per route template, the first 100 routes and then "Other routes", and requests by the minute they ended in, 60 minutes kept. The tails are rings of their own: 100 policy violations and 200 assistant exchanges. Nothing persists.
 - `/diagnostics`, role `SECURITY`: navigation outcomes per route, request timing summary, sessions now, the CSP tail, the assistant tail, and the reader's own extended client details through the typed accessors. All bound, all live. Each is a card on a `Dashboard`: Edit cards lets the reader move, resize and remove cards, Add a card brings a removed one back, Restore the default cards puts the six back in their order, and the browser remembers the arrangement in local storage, P-19, D-232. The board is the commercial Dashboard, D-232. The default cards, in order and width: Navigations 2, Requests 2, Sessions 1, Your browser 1, Policy violations 2, Assistant exchanges 2, each one row tall. Above them a line says "Counting started X, at T UTC, when the application started. Nothing here is stored: a restart sets every number back to zero." Requests says what is kept per request: "Kept per request: the minute it ended in, how long it took, whether it failed and the kind of handler that answered it. No address, header, body, session or user is recorded."
+- A prompt in the assistant tail opens, on a click, on what its request gave the model: the system prompt, the context of the turn, the tools, the message and the attachments' names, each only when the request carried it. The earlier turns the provider sends again are not shown. The provider is wrapped to see the request, `team/assistant/RecordingLLMProvider`, D-283
 
 ## Edge cases
 
@@ -27,6 +28,9 @@ The view that proves the 25.4 lifecycle events on real traffic. The contract is 
 ### AC2: The view is live
 - [x] A navigation in session two moves the numbers in session one without a reload
 
+### AC3: A prompt shows what was sent
+- [x] A prompt in the assistant tail opens on the system prompt, the tools and the message its request carried
+
 ## Test cases
 
 | Id | Given | When | Then | Tier | Verified by |
@@ -37,6 +41,7 @@ The view that proves the 25.4 lifecycle events on real traffic. The contract is 
 | DIA-04 | A fresh browser | Opening the view | The six cards in the default order | browserless | `DiagnosticsBrowserlessTest` |
 | DIA-05 | A remembered layout, partly unreadable | Opening the view | The readable cards come back, the rest left out | browserless | `DiagnosticsBrowserlessTest` |
 | DIA-06 | A guest asking for a team page | The navigation ends | Counted as Refused | browserless | `DiagnosticsBrowserlessTest` |
+| DIA-07 | The assistant asked once | Opening the prompt in the tail | The system prompt, the tools and the message it sent | browserless | `DiagnosticsBrowserlessTest` |
 
 ## Still open
 

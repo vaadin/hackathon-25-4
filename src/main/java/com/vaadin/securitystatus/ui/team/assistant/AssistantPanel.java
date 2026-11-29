@@ -100,7 +100,8 @@ final class AssistantPanel extends Composite<Section> {
         var compose = css(new Div(files, attach, input), "assistant-compose");
         panel.add(messages, compose);
 
-        orchestrator = AIOrchestrator.builder(providers.create(getTranslation("assistant.unrecorded")),
+        orchestrator = AIOrchestrator.builder(providers.create(getTranslation("assistant.unrecorded"),
+                request -> tail.sent("chat", user, request)),
                 Prompts.text(Prompts.ASSISTANT))
                 .withMessageList(messages)
                 .withInput(input)

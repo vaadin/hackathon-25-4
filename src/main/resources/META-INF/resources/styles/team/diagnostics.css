@@ -101,3 +101,26 @@
     padding: 0 0.75rem 0.75rem;
     box-sizing: border-box;
 }
+
+/* What a prompt sent to the model, folded under the words typed, D-283. */
+.diagnostics-sent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.diagnostics-sent-label {
+    margin: 0.5rem 0 0;
+    font-family: var(--aura-font-family, inherit);
+    font-weight: 600;
+    color: var(--vaadin-text-color-secondary);
+}
+
+.diagnostics-sent-text {
+    margin: 0;
+    max-height: 20rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+}

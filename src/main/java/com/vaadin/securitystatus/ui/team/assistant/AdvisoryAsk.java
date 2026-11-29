@@ -76,7 +76,8 @@ final class AdvisoryAsk extends Composite<Div> {
 
         controller = new GridAIController(unseen, new CatalogueQueries(catalogue));
         controller.addStateChangeListener(this::narrowTo);
-        AIOrchestrator.builder(providers.create(getTranslation("advisories.ask.unrecorded")),
+        AIOrchestrator.builder(providers.create(getTranslation("advisories.ask.unrecorded"),
+                request -> tail.sent("grid", user, request)),
                 Prompts.text(Prompts.GRID))
                 .withInput(ask)
                 .withController(controller)

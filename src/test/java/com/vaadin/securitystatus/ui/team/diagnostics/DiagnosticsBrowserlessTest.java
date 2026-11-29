@@ -25,6 +25,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dashboard.Dashboard;
 import com.vaadin.flow.component.dashboard.DashboardWidget;
+import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
@@ -39,6 +40,7 @@ import com.vaadin.securitystatus.Application;
 import com.vaadin.securitystatus.security.CspViolations;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.team.assistant.AssistantTail;
+import com.vaadin.securitystatus.team.assistant.Prompts;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.Navigations;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.RouteCount;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters;
@@ -233,6 +235,22 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
                 "The measurements of 24.9.21 say **fix_available**");
         assertThat(rows.get(1)).startsWith("tool ").contains("Tool call", "versionStatus {\"version\":\"24.9.21\"}");
         assertThat(rows.get(2)).startsWith("prompt ").contains("Prompt", "Is 24.9.21 safe?");
+    }
+
+    // DIA-07, D-283: a prompt opens on what went to the model
+    @Test
+    void a_prompt_opens_on_the_system_prompt_tools_and_message_it_sent() {
+        navigate(DiagnosticsView.class);
+        test($(Button.class).withClassName("assistant-toggle").single()).click();
+        test($(MessageInput.class).withClassName("assistant-input").single()).send("Is 24.9.21 safe?");
+
+        Details fold = $(Details.class, panel("assistant")).withClassName("diagnostics-sent-fold").first();
+        assertThat(fold.getSummaryText()).isEqualTo("Is 24.9.21 safe?");
+        assertThat(fold.isOpened()).isFalse();
+        String sent = fold.getElement().getTextRecursively();
+        assertThat(sent).contains("System prompt", Prompts.text(Prompts.ASSISTANT).strip().lines().findFirst().orElseThrow(),
+                "Tools", "Message", "Is 24.9.21 safe?")
+                .doesNotContain("Attachments");
     }
 
     // The refusal: diagnostics is for the team role only
