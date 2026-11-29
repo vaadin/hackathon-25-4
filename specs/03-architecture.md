@@ -7,7 +7,7 @@
 The browser talks only to the server. Every value a page shows was read from the JSON that vaadin/cve-status publishes on GitHub Pages, through one client and one cache. The server writes in one place, the verdict drafts of the workbench, and talks to a model only when it was given a key.
 
 ```mermaid
-flowchart LR
+flowchart TB
     browser["Browser"]
 
     subgraph app["Spring Boot + Vaadin Flow"]
