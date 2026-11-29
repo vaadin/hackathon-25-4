@@ -1,5 +1,71 @@
 # 03 Architecture
 
+## At a glance
+
+### At run time
+
+The browser talks only to the server. Every value a page shows was read from the JSON that vaadin/cve-status publishes on GitHub Pages, through one client and one cache. The server writes in one place, the verdict drafts of the workbench, and talks to a model only when it was given a key.
+
+```mermaid
+flowchart LR
+    browser["Browser"]
+
+    subgraph app["Spring Boot + Vaadin Flow"]
+        sec["security<br/>Spring Security, CSP<br/>demo or cas profile"]
+        subgraph shells["ui"]
+            cust["ui/customer<br/>CustomerLayout<br/>home, version, CVE, scan,<br/>advisories, cases"]
+            team["ui/team<br/>InternalLayout<br/>findings, release, Spring Boot,<br/>verdicts, assistant, diagnostics"]
+        end
+        rules["customer, team/*<br/>rules, no components"]
+        svc["data<br/>SecurityDataService"]
+        cache["PagesCache<br/>in memory, ETag revalidation"]
+        client["PagesClient<br/>RestClient"]
+        signal(["DataRefreshSignal<br/>newest generated_at"])
+        drafts[("H2 file<br/>verdict drafts")]
+        catalogue[("H2 in memory<br/>AdvisoryCatalogue")]
+    end
+
+    pages[("GitHub Pages<br/>vaadin.github.io/cve-status<br/>cases/*.json, data/*.json, exports")]
+    llm["OpenAI through Spring AI<br/>only with a key"]
+
+    browser <--> sec --> shells
+    cust --> rules
+    team --> rules
+    rules --> svc
+    svc --> cache --> client -->|"every 15 minutes, 304 when unchanged"| pages
+    svc -.-> signal -.->|"bound by views"| shells
+    rules -->|"team/workbench"| drafts
+    rules -->|"team/assistant"| llm
+    rules -->|"Grid AI SQL, read only"| catalogue
+    svc -->|"cases/index.json"| catalogue
+```
+
+### Who may import whom
+
+Arrows point at what is imported. Nothing points into `team` or `ui/team`, so deleting them, D-254, leaves a customer application that compiles; `TeamIsRemovableTest` checks it over `src/main` and `src/test`. The customer shell finds the team through two interfaces in `ui/common`, `TeamEntrance` and `AiSurfaces`, which `ui/team` implements.
+
+```mermaid
+flowchart TB
+    uiteam["ui/team"] --> uicommon["ui/common"]
+    uiteam --> uicust["ui/customer"]
+    uiteam --> teamrules["team"]
+    uiteam --> custrules
+    uicust --> uicommon
+    uicust --> custrules["customer"]
+    teamrules --> data["data"]
+    custrules --> data
+    uicommon --> data
+    uiteam -. "implements TeamEntrance, AiSurfaces" .-> uicommon
+    security["security"] -->|"LoginView"| uicommon
+    uicust -->|"Roles"| security
+    uiteam -->|"Roles"| security
+    teamrules -->|"Roles, CspViolations"| security
+```
+
+`data` imports nothing of the application.
+
+Three rules hold the picture together. The packages outside `ui` hold no components. The views never fetch: they read `SecurityDataService`, which answers from the cache. The state shared between components is a signal, never a listener chain.
+
 ## Package layout
 
 | Package | Holds |
