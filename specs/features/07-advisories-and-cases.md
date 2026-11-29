@@ -15,7 +15,8 @@ Laid out as the live prototype lays it out, compared in `specs/reviews/prototype
 - A Grid over `index.advisories`, sorted worst severity first, then oldest, then id, the source ordering rule 6.4.22. With no published date the oldest step is not applied, D-81, as in the prototype.
 - Columns: id, severity, owner chip, every package whole and one to a line, the verdict in customer words, the risk one in the error badge, and a chevron ending the row, D-194. No impact column, D-82: the prototype has none either.
 - A row opens `/cve/<id>` with no version, even when the lookup holds one. Only the menu's "Ask about <id> on my version" carries the lookup's version. Opened inside the team's shell at `/findings/advisories`, D-237, a row and Ask open the answer at `/findings/cve/...`, D-246.
-- Inside the team's shell the verdict pills leave the page for the left panel, under the destinations, as "Verdict", D-282. At `/advisories` they stay above the list.
+- A field "Advisory id, package or verdict" with a magnifying glass and a clear button narrows the list, D-285, as the verdict queue's field does, D-280. It filters as the reader types, after a short pause, and the address follows as `?q`, beside `?verdict`, without a navigation; the pills keep it. A row stays when the words appear, ignoring case, in its id, its severity, one of its packages, modules or origins, or the words of its listed verdict. It narrows the list only: the pills and the line under them still count without the words. Under the field, "N advisories of M match X." or "No advisory matches X.", M being the rows the pill leaves; with nothing typed that line is not drawn. The prototype has no such field: it is an app extra.
+- Inside the team's shell the search field and the verdict pills leave the page for the left panel, under the destinations, as "Find an advisory" and "Verdict", D-282, D-285. At `/advisories` they stay above the list.
 - A context menu per row through `GridContextMenu` with dynamic content: copy the id, open the record at cve.org or GitHub, and "Ask about <id>", which opens the answer for the id, or "Ask about <id> on my version" when the reader already gave a version, which opens the answer on it, P-14, D-230. Dynamic because the record link depends on the row. Not in the prototype, kept, D-193.
 
 ### Cases
@@ -34,6 +35,7 @@ Laid out as the live prototype's `#cases` lays it out, compared in `specs/review
 | --- | --- |
 | A verdict with zero advisories | Its pill does not render |
 | `?verdict=` naming an unknown value | Ignored, everything shown |
+| `?q=` matching no row | An empty list and "No advisory matches X."; the pills keep their counts |
 | A case pointing at data that no longer exhibits it | It moves to the none today group on render, never a broken link |
 
 ## Acceptance criteria
@@ -57,6 +59,7 @@ Laid out as the live prototype's `#cases` lays it out, compared in `specs/review
 | ADV-01 | The index fixture | Opening advisories | Fixture order, worst first | browserless | `AdvisoriesBrowserlessTest` |
 | ADV-02 | The risk pill | Clicking it | Only risk rows, `?verdict=risk`, count matches | browserless | `AdvisoriesBrowserlessTest` |
 | ADV-03 | A row's context menu | Opening it | The items name the row's id and record host | browserless | `AdvisoriesBrowserlessTest` |
+| ADV-06 | The index fixture | Opening `/advisories?q=` with a package, an id, then words nothing carries | Only the rows that carry the words, the count line, the pills keeping `?q` | browserless | `AdvisoriesBrowserlessTest` |
 | ADV-04 | The cases fixture | Opening `/cases` | Three groups, counts, See one links resolve | browserless | `CasesBrowserlessTest` |
 | ADV-05 | A case id with a live example | Opening `/cases/<id>` | Its example's screen opens | browserless | `CasesBrowserlessTest` |
 

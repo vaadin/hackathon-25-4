@@ -159,6 +159,46 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
                         "already fixed in a release 5", "not on a current release 122");
     }
 
+    // ADV-06, D-285: words typed over the list narrow it by id, package or verdict, and live in the address
+    @Test
+    void the_words_typed_narrow_the_list_and_live_in_the_address() {
+        var view = navigate("advisories?q=JACKSON", AdvisoriesView.class);
+        List<AdvisoryCatalogEntry> rows = rows(view.grid());
+        assertThat(rows).isNotEmpty().hasSizeLessThan(535).allMatch(row -> row.packages().stream()
+                .anyMatch(name -> name.contains("jackson")) || row.modules().stream().anyMatch(name -> name.contains("jackson"))
+                || row.origins().stream().anyMatch(name -> name.contains("jackson")));
+        assertThat(matching()).isEqualTo(rows.size() + " advisories of 535 match JACKSON.");
+        // The words narrow the list only: the pills and the line above them still count without them.
+        assertThat(text(pills().get(0))).isEqualTo("All535");
+        assertThat($(Paragraph.class).withClassName("advisories-total").single().getText())
+                .isEqualTo("535 advisories, worst first");
+        // The pills keep the words.
+        assertThat(pill("verdict-risk").getHref()).isEqualTo("advisories?verdict=risk&q=JACKSON");
+
+        view = navigate("advisories?q=cve-2016-1000027", AdvisoriesView.class);
+        assertThat(rows(view.grid())).extracting(AdvisoryCatalogEntry::cve).containsExactly("CVE-2016-1000027");
+        assertThat(matching()).isEqualTo("1 advisory of 535 matches cve-2016-1000027.");
+
+        // The words of the listed verdict, under a pill, counted against what the pill leaves.
+        view = navigate("advisories?verdict=risk&q=real%20risk", AdvisoriesView.class);
+        assertThat(rows(view.grid())).hasSize(150);
+        assertThat(matching()).isEqualTo("150 advisories of 150 match real risk.");
+
+        view = navigate("advisories?q=nothing-is-called-this", AdvisoriesView.class);
+        assertThat(rows(view.grid())).isEmpty();
+        assertThat(matching()).isEqualTo("No advisory matches nothing-is-called-this.");
+
+        // With nothing typed there is no count line.
+        navigate(AdvisoriesView.class);
+        assertThat($(Paragraph.class).withClassName("advisories-matching").all()).isEmpty();
+    }
+
+    private String matching() {
+        Paragraph line = $(Paragraph.class).withClassName("advisories-matching").single();
+        assertThat(line.isVisible()).isTrue();
+        return line.getText();
+    }
+
     // Edge cases: an unknown verdict is ignored, and so is one no advisory carries
     @Test
     void an_unknown_or_absent_verdict_is_ignored() {

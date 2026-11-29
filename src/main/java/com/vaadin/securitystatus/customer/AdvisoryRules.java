@@ -5,9 +5,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 import com.vaadin.securitystatus.data.Severity;
 import com.vaadin.securitystatus.data.model.CasesIndex.AdvisoryCatalogEntry;
@@ -61,6 +63,23 @@ public final class AdvisoryRules {
             return rows;
         }
         return rows.stream().filter(row -> listed(row).equals(verdict)).toList();
+    }
+
+    /**
+     * Whether a row answers the words typed over the list, D-285: they appear,
+     * ignoring case, in its id, its severity, one of its packages, modules or
+     * origins, or the words its verdict is listed under. Nothing typed matches
+     * every row.
+     */
+    public static boolean matches(AdvisoryCatalogEntry row, String typed, Optional<String> verdictWords) {
+        String wanted = typed.strip().toLowerCase(Locale.ROOT);
+        if (wanted.isEmpty()) {
+            return true;
+        }
+        return Stream.of(Stream.of(row.cve()), row.severity().stream(), row.packages().stream(),
+                        row.modules().stream(), row.origins().stream(), verdictWords.stream())
+                .flatMap(Function.identity())
+                .anyMatch(text -> text.toLowerCase(Locale.ROOT).contains(wanted));
     }
 
     /** How many rows each verdict would show, in the filters' order, only the verdicts present. */

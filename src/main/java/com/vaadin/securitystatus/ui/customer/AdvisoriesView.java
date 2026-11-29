@@ -31,6 +31,8 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
@@ -57,7 +59,8 @@ import jakarta.annotation.security.PermitAll;
 
 /**
  * Every advisory the index carries, worst first, narrowed by one verdict
- * through {@code ?verdict=}. A row opens the answer by CVE; its context menu
+ * through {@code ?verdict=} and by the words typed over it through
+ * {@code ?q=}. A row opens the answer by CVE; its context menu
  * copies the id, opens the advisory's own record, or carries the id to the
  * lookup to be asked about on the reader's version.
  */
@@ -75,6 +78,12 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final LookupState lookup;
     private final ValueSignal<String> path = new ValueSignal<>("advisories");
     private final ValueSignal<Optional<String>> verdict = new ValueSignal<>(Optional.empty());
+    /** The words typed over the list, held in {@code ?q}, D-285. */
+    private final ValueSignal<String> typed = new ValueSignal<>("");
+    private final TextField search = new TextField();
+    private final Paragraph matching = new Paragraph();
+    /** The field and how many rows match, moved as one into the internal shell's left panel. */
+    private final Div searchBox = new Div(search, matching);
     private final Grid<AdvisoryCatalogEntry> grid = new Grid<>();
     private final GridContextMenu<AdvisoryCatalogEntry> menu = new GridContextMenu<>(grid);
     private final Nav pills = new Nav();
@@ -92,13 +101,14 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         pills.getElement().setAttribute("aria-label", getTranslation("advisories.pills.label"));
         total.addClassName("advisories-total");
         outage.addClassName("advisories-outage");
+        configureSearch();
         configureGrid();
         configureMenu();
         // The prototype's heading, aside and tip as the answer's H2; the view's title stays the
         // trail's leaf and the document's title, D-191.
         var heading = AnswerParts.heading(new H2(getTranslation("advisories.heading")), aside);
         var tip = css(new Paragraph(getTranslation("advisories.tip")), "section-tip");
-        getContent().add(heading, tip, outage, pills, total, grid);
+        getContent().add(heading, tip, outage, searchBox, pills, total, grid);
 
         var generatedAt = refresh.generatedAt();
         Signal<Loaded> loaded = Signal.computed(() -> {
@@ -107,18 +117,19 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         });
         Signal.effect(this, () -> {
             path.get();
-            draw(loaded.get(), verdict.get());
+            draw(loaded.get(), verdict.get(), typed.get());
         });
     }
 
     /**
-     * The verdict pills, moved out of the page into the internal shell's left
-     * panel, D-282. The customer shell never asks, so there they stay above the
-     * list.
+     * The search field and the verdict pills, moved out of the page into the
+     * internal shell's left panel, D-282, D-285. The customer shell never asks,
+     * so there they stay above the list.
      */
     @Override
     public Component drawerContent() {
-        return css(new Div(panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
+        return css(new Div(panelSection(getTranslation("advisories.panel.search"), searchBox),
+                panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
     }
 
     /** The grid of the list, for the tests that read its rows. */
@@ -138,12 +149,17 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // Flow keeps this view across the two addresses, so the filters the internal shell took
         // come back into the page at /advisories. Inside the shell they stay in its panel: a pill
         // followed there keeps the same layout, which is not asked for the panel again, D-282.
-        if (!event.getLocation().getPath().startsWith("findings/")
-                && pills.getParent().filter(getContent()::equals).isEmpty()) {
-            getContent().addComponentAtIndex(getContent().indexOf(total), pills);
+        if (!event.getLocation().getPath().startsWith("findings/")) {
+            for (Component filter : List.of(searchBox, pills)) {
+                if (filter.getParent().filter(getContent()::equals).isEmpty()) {
+                    getContent().addComponentAtIndex(getContent().indexOf(total), filter);
+                }
+            }
         }
         verdict.set(AdvisoryRules.verdict(Address.first(event.getLocation().getQueryParameters(),
                 QueryFlag.VERDICT)));
+        typed.set(Address.first(event.getLocation().getQueryParameters(), QueryFlag.Q).orElse(""));
+        search.setValue(typed.peek());
     }
 
     private Loaded load() {
@@ -157,10 +173,12 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
     // Drawing
 
-    private void draw(Loaded loaded, Optional<String> asked) {
+    private void draw(Loaded loaded, Optional<String> asked, String words) {
         outage.removeAll();
         pills.removeAll();
         boolean reachable = loaded.index().isPresent();
+        searchBox.setVisible(reachable);
+        matching.setVisible(false);
         pills.setVisible(reachable);
         total.setVisible(reachable);
         aside.setVisible(reachable);
@@ -175,7 +193,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         Map<String, Integer> counts = AdvisoryRules.counts(all);
         // A verdict no advisory carries has no pill, so it cannot narrow the list either.
         Optional<String> shown = asked.filter(counts::containsKey);
-        List<AdvisoryCatalogEntry> rows = AdvisoryRules.filtered(all, shown);
+        List<AdvisoryCatalogEntry> filtered = AdvisoryRules.filtered(all, shown);
 
         aside.setText(getTranslation("advisories.aside", all.size()));
         pills.add(pill(getTranslation("advisories.pill.all"), all.size(), Optional.empty(), shown.isEmpty()));
@@ -184,7 +202,16 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
         // Rule 6.3.11: the total, and under a filter the shown count against it.
         total.setText(shown.isEmpty() ? getTranslation("advisories.total", all.size())
-                : getTranslation("advisories.shown", rows.size(), all.size(), verdictWords(index, shown.get())));
+                : getTranslation("advisories.shown", filtered.size(), all.size(), verdictWords(index, shown.get())));
+
+        // The words narrow the list only: the pills and the line above still count without them, D-285.
+        List<AdvisoryCatalogEntry> rows = filtered.stream().filter(row -> AdvisoryRules.matches(row, words,
+                AdvisoryRules.listed(row).map(word -> verdictWords(index, word)))).toList();
+        if (!words.isBlank()) {
+            matching.setText(rows.isEmpty() ? getTranslation("advisories.search.none", words.strip())
+                    : getTranslation("advisories.search.matches", rows.size(), filtered.size(), words.strip()));
+            matching.setVisible(true);
+        }
 
         labels = index.labels();
         grid.setItems(query -> rows.stream().skip(query.getOffset()).limit(query.getLimit()), query -> rows.size());
@@ -195,7 +222,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         var link = new RouterLink(text, AdvisoriesView.class);
         // The count in its own lighter span, as the prototype sets it; passed as text, not a quantity to group.
         link.add(css(new Span(String.valueOf(count)), "pill-count"));
-        Address address = Address.of(path.peek()).with(QueryFlag.VERDICT, word);
+        Address address = address(word, typed.peek());
         link.setQueryParameters(address.query());
         link.getElement().setAttribute("href", address.href());
         link.addClassName("verdict-pill");
@@ -207,9 +234,40 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         return link;
     }
 
+    /** The list's address: the verdict chosen and the words typed, each left out when there is none. */
+    private Address address(Optional<String> word, String words) {
+        return Address.of(path.peek()).with(QueryFlag.VERDICT, word)
+                .with(QueryFlag.Q, Optional.of(words.strip()).filter(text -> !text.isEmpty()));
+    }
+
     /** The customer's words for a verdict: the index's label, else our short word for it. */
     private String verdictWords(CasesIndex index, String word) {
         return AdvisoryRules.label(index, word, this::getTranslation).orElseGet(() -> getTranslation("verdict.short." + word));
+    }
+
+    // The search
+
+    /**
+     * It filters as the reader types, after a pause; the address follows
+     * without a navigation, so nothing is redrawn under the caret and the
+     * history keeps one entry, as the verdict queue's field does, D-280, D-285.
+     */
+    private void configureSearch() {
+        searchBox.addClassName("advisories-search-box");
+        search.addClassName("advisories-search");
+        search.setAriaLabel(getTranslation("advisories.search.label"));
+        search.setPlaceholder(getTranslation("advisories.search.placeholder"));
+        search.setPrefixComponent(VaadinIcon.SEARCH.create());
+        search.setClearButtonVisible(true);
+        search.setValueChangeMode(ValueChangeMode.LAZY);
+        search.addValueChangeListener(change -> {
+            if (change.isFromClient()) {
+                typed.set(change.getValue());
+                UI.getCurrentOrThrow().getPage().getHistory()
+                        .replaceState(null, address(verdict.peek(), change.getValue()).href());
+            }
+        });
+        matching.addClassName("advisories-matching");
     }
 
     // The grid

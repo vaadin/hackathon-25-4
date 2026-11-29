@@ -9,6 +9,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.html.Nav;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.ui.customer.AdvisoriesTesting;
@@ -47,6 +48,19 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
 
         navigate("advisories", AdvisoriesView.class);
         assertThat(inRoutePanel($(Nav.class).withClassName("verdict-pills").single())).isFalse();
+    }
+
+    // D-285: the search field sits in the left panel too, and comes back into the page at /advisories
+    @Test
+    void the_search_moves_to_the_left_panel_inside_the_internal_shell_only() {
+        navigate("findings/advisories?q=jackson", AdvisoriesView.class);
+        TextField search = $(TextField.class).withClassName("advisories-search").single();
+        assertThat(inRoutePanel(search)).isTrue();
+        assertThat(search.getValue()).isEqualTo("jackson");
+        assertThat(pills()).extracting(RouterLink::getHref).contains("findings/advisories?verdict=risk&q=jackson");
+
+        navigate("advisories", AdvisoriesView.class);
+        assertThat(inRoutePanel($(TextField.class).withClassName("advisories-search").single())).isFalse();
     }
 
     // D-282: a pill followed inside the internal shell keeps the pills in the left panel

@@ -6,6 +6,23 @@
     min-width: 0;
 }
 
+/* The words typed over the list, D-285: a field the width of a long package name, then how many match. */
+/* Guarded by :not([hidden]) so the box stays hidden when the data cannot be read. */
+.advisories-search-box:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.advisories-search {
+    width: min(26rem, 100%);
+}
+
+.advisories-matching {
+    margin: 0;
+    color: var(--vaadin-text-color-secondary);
+}
+
 .verdict-pills {
     display: flex;
     flex-wrap: wrap;
