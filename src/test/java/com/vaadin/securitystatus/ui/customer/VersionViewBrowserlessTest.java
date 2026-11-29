@@ -102,7 +102,7 @@ class VersionViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(texts(rows.get(0), Span.class)).contains("CVE-2026-102276", "High");
         assertThat(texts(rows.get(0), Badge.class)).contains("Fixed in 24.9.22");
         assertThat(texts(rows.get(3), Badge.class)).contains("Gone by 24.9.26");
-        assertThat(headings(slot("version-fixes"))).containsExactly("What 24.9.26 fixes for you");
+        assertThat(headings(slot("version-fixes"))).containsExactly("What 24.9.26 fixes");
         assertThat(texts(slot("version-fixes"), Span.class)).contains("12 of the 12 findings on 24.9.21");
 
         // Eleven advisories nobody has judged are said out loud, all of them named under the cap of twelve.
@@ -166,13 +166,13 @@ class VersionViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(headings(slot("version-nofix"))).containsExactly("Findings with no fix yet");
         FindingCard first = cards.get(0);
         assertThat(find(Details.class, first).all()).extracting(Details::getSummaryText).containsExactly(
-                "What this means for you", "Affected modules and the fix", "Full advisory and technical evidence");
+                "What this means", "Affected modules and the fix", "Full advisory and technical evidence");
         // The first card is the one the screen is about, its first layers open; the full record stays folded.
         assertThat(find(Details.class, first).all()).extracting(Details::isOpened).containsExactly(true, true,
                 false);
         assertThat(find(Details.class, cards.get(1)).all().get(0).isOpened()).isFalse();
         assertThat(find(H4.class, first).all()).extracting(H4::getText).contains("Do this now", "Fix",
-                "Can your deployed application be exploited?");
+                "Can a deployed application be exploited?");
         assertThat(find(Markdown.class, first).all()).allSatisfy(text -> assertThat(text.getContent()).isNotBlank());
 
         // No details section at the foot: that is for a single finding.

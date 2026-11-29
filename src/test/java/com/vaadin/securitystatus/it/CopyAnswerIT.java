@@ -28,8 +28,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 class CopyAnswerIT {
 
     private static final String EXPECTED = "Fix available: CVE-2026-89407 is fixed in 24.9.26\n"
-            + "You are on 24.9.21, which is affected. Upgrade to 24.9.26, a maintenance release in the minor you"
-            + " already use, and you are secure.\nScanned 2026-11-15";
+            + "24.9.21 is affected. Upgrade to 24.9.26, a maintenance release in the minor you"
+            + " already use, and nothing measured is left open on it.\nScanned 2026-11-15";
 
     private static final String REFUSE = """
             for (const name of ['write', 'writeText']) {

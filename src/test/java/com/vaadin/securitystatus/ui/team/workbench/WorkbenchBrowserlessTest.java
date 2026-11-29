@@ -365,7 +365,7 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
         click("workbench-export");
 
         assertThat(text("workbench-refused"))
-                .isEqualTo("Not exported: What it means for your application still needs an answer.");
+                .isEqualTo("Not exported: What it means for a Vaadin application still needs an answer.");
         assertThat(((TextArea) view.form().fields().get("impact")).getErrorMessage())
                 .isEqualTo("A risk or no risk verdict answers nothing without an impact sentence");
 

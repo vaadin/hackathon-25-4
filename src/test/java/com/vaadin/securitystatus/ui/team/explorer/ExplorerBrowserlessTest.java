@@ -58,7 +58,7 @@ class ExplorerBrowserlessTest extends SpringBrowserlessTest {
         assertThat(badges("25.3")).containsExactly("Vaadin: Not affected", "Spring Boot: Not affected");
         // 24.9.26: its two risks of ours are on versions Spring Boot pins, so they move to the other badge, D-205.
         assertThat(badges("24.9")).containsExactly("Vaadin: Not affected", "Spring Boot: Vulnerable");
-        assertThat(text(row("24.9"))).contains("26 findings arrive with your Spring Boot");
+        assertThat(text(row("24.9"))).contains("26 findings arrive with Spring Boot");
         // 24.7.19: CVE-2026-45292 is ours and arrives through TestBench, which is on.
         assertThat(badges("24.7")).containsExactly("Vaadin: Vulnerable", "Spring Boot: Vulnerable");
         assertThat(text(row("24.7"))).contains("1 finding here is a real risk. Each one says what to do.");
@@ -89,7 +89,7 @@ class ExplorerBrowserlessTest extends SpringBrowserlessTest {
         assertThat($(Paragraph.class).withClassName("explorer-half-title").all()).extracting(Paragraph::getText)
                 .containsExactly("From Vaadin", "With Spring Boot");
         assertThat(hints()).contains(
-                "Nothing on this release is waiting for you: every finding a scanner reports carries a verdict and none of them is a risk.",
+                "Nothing on this release is waiting for an answer: every finding a scanner reports carries a verdict and none of them is a risk.",
                 "14 findings on this release arrive only through products you have switched off, so they are not listed here. They still count towards the state above, which answers for the release rather than for one application.");
     }
 
@@ -268,7 +268,7 @@ class ExplorerBrowserlessTest extends SpringBrowserlessTest {
         list("ANSWERED").rowOf(swing.cve()).orElseThrow().setOpened(true);
 
         String text = $(Div.class).withClassName("explorer-finding").single().getElement().getTextRecursively();
-        assertThat(text).contains("What it means for your application", "None. The advisory is about flow-server",
+        assertThat(text).contains("What it means for a Vaadin application", "None. The advisory is about flow-server",
                 "com.vaadin:vaadin-swing-kit-flow 3.0.1", "Read the advisory");
         // The record carries no workaround and no fix for it, so neither is shown.
         assertThat(text).doesNotContain("What you can do today", "Fixed in");

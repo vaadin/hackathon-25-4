@@ -41,7 +41,7 @@ The layout follows the prototype, compared past its gate on 2026-11-22 in `specs
 
 ### Recently reviewed
 
-- The eight newest verdicts from `index.recent`, in one bordered box: id, the first sentence of the impact, whole, the verdict chip in customer words from `labels`, the date, and a chevron. Only the risk verdict, affects you, is drawn in the error variant, D-172, D-171. A link, All N advisories, to `/advisories`, at the right of the heading, drawn only when the index counts its advisories. A row shows the advisory's first CVE id, or the verdict's own id when it names no CVE; only a row with a CVE is a link, to `/cve/<id>`, and only that row ends in a chevron. The date is the verdict's `assessed_at`. An advisory judged twice is listed once.
+- The eight newest verdicts from `index.recent`, in one bordered box: id, the first sentence of the impact, whole, the verdict chip in customer words from `labels`, the date, and a chevron. Only the risk verdict, real risk, is drawn in the error variant, D-172, D-171. A link, All N advisories, to `/advisories`, at the right of the heading, drawn only when the index counts its advisories. A row shows the advisory's first CVE id, or the verdict's own id when it names no CVE; only a row with a CVE is a link, to `/cve/<id>`, and only that row ends in a chevron. The date is the verdict's `assessed_at`. An advisory judged twice is listed once.
 - A static pointer box, Scanner flagged Tomcat, Spring or logback?, in the designer's words, which send the reader to the version field above; the prototype's box has no link either, D-168.
 
 ## Edge cases

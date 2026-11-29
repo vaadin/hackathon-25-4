@@ -54,9 +54,9 @@ class ReleaseViewBrowserlessTest extends SpringBrowserlessTest {
                 .extracting(badge -> badge.getElement().getTextRecursively())
                 .containsExactly("Vaadin: Vulnerable", "Spring Boot: Vulnerable");
         assertThat(paragraph("explorer-detail-summary")).isEqualTo("117 findings: 1 to act on, 11 not assessed yet, 70 from Spring Boot, 1 only in the build, 34 answered.");
-        assertThat(paragraph("release-advice-update")).isEqualTo("You are not on the newest of this series. Updating to 24.9.26 removes 18 of these: "
+        assertThat(paragraph("release-advice-update")).isEqualTo("This is not the newest release of this series. Updating to 24.9.26 removes 18 of these: "
                 + "CVE-2026-102276, CVE-2026-102277, CVE-2026-102278, CVE-2026-102554, CVE-2026-109344, "
-                + "CVE-2026-109345 and 12 more. It is a patch of the line you are already on. Read 24.9.26");
+                + "CVE-2026-109345 and 12 more. It is a patch of the same line. Read 24.9.26");
         assertThat(paragraph("release-advice-spring")).isEqualTo("70 findings on this release come with Spring Boot rather than with Vaadin. Measured "
                 + "against 3.5.15, which is also what this release declares. There is somewhere to upgrade to: Spring "
                 + "Boot 3.5.16, the newest patch of that line. That is where fixes for those arrive, and no Vaadin "
@@ -130,7 +130,7 @@ class ReleaseViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat($(Details.class).withClassName("release-card").exists()).isFalse();
         assertThat(paragraph("release-unmeasured")).isEqualTo("We hold no measurement of 24.9.15. The newest "
                 + "maintenance release of 24.9 is 24.9.26, and that is the one to update to: it is a patch of the "
-                + "line you are already on. It is the release we measure and answer for.");
+                + "same line. It is the release we measure and answer for.");
         assertThat(link("release-go").getHref()).isEqualTo("findings/release/24.9/24.9.26");
         List<RouterLink> others = $(RouterLink.class).withClassName("release-other").all();
         assertThat(others).hasSize(12);

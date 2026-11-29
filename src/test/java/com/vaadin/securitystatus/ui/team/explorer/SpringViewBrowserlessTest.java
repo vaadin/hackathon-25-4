@@ -61,7 +61,7 @@ class SpringViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(span(commercial, "spring-boot-summary"))
                 .contains("41 findings arrive with this release, 24 of them a real risk");
         assertThat(span(commercial, "spring-supply-note")).contains("free patches ended \u00b7 3.5.18 is commercial");
-        assertThat(supplyRows(commercial)).containsExactly("Open 3.5.16 what you have",
+        assertThat(supplyRows(commercial)).containsExactly("Open 3.5.16 this release",
                 "Commercial 3.5.18 Spring Enterprise, not measured");
         // spring_boot_latest holds an empty entry for 3.5.16: nothing newer is published openly.
         assertThat(text(commercial, "spring-advice-none")).isEqualTo("We know of nothing newer to take within this "
@@ -79,7 +79,7 @@ class SpringViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(span(ended, "spring-supply-note")).contains("free and commercial patches have both ended");
         assertThat(text(ended, "spring-supply"))
                 .isEqualTo("Supply ended: free and commercial patches for this line have both ended.");
-        assertThat(supplyRows(ended)).containsExactly("Open 3.2.12 what you have",
+        assertThat(supplyRows(ended)).containsExactly("Open 3.2.12 this release",
                 "Commercial 3.2.19 the last there was, and nobody sells it now");
         List<Details> groups = $(Details.class, ended).withClassName("spring-group").all();
         assertThat(groups).extracting(Details::getSummaryText).containsExactly("60 we have judged a real risk",

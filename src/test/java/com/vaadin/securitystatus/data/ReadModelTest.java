@@ -93,7 +93,7 @@ class ReadModelTest {
         CasesIndex index = service.index();
 
         assertThat(index.generatedAt()).isEqualTo(FixturePages.PINNED_GENERATED_AT);
-        assertThat(index.labels()).containsEntry("risk", "affects you").containsEntry("in_triage",
+        assertThat(index.labels()).containsEntry("risk", "real risk").containsEntry("in_triage",
                 "not assessed yet");
         assertThat(index.originLabels()).containsEntry("spring-boot", "comes from your Spring Boot");
         assertThat(index.lines()).extracting(CasesIndex.Line::line).containsExactly("25.4", "25.3", "24.10", "24.9",

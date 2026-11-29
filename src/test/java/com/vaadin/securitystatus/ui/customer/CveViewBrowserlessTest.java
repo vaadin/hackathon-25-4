@@ -63,8 +63,8 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(card.hasClassName("state-fix_available")).isTrue();
         assertThat(word(card)).isEqualTo("Fix available");
         assertThat(title(card)).isEqualTo("CVE-2026-89407 is fixed in 24.9.26");
-        assertThat(why(card)).isEqualTo("You are on 24.9.21, which is affected. Upgrade to 24.9.26, a maintenance"
-                + " release in the minor you already use, and you are secure.");
+        assertThat(why(card)).isEqualTo("24.9.21 is affected. Upgrade to 24.9.26, a maintenance"
+                + " release in the minor you already use, and nothing measured is left open on it.");
         Anchor notes = find(Anchor.class, card).withClassName("verdict-action").single();
         assertThat(notes.getText()).isEqualTo("View 24.9.26 release notes");
         assertThat(notes.getHref()).isEqualTo("https://github.com/vaadin/platform/releases/tag/24.9.26");
@@ -88,7 +88,7 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(lineCards("CVE-2026-89407")).noneMatch(line -> line.hasClassName("yours"));
         // No verdict is quoted as the reader's: the four verdicts are listed with their coordinates instead.
         Section answer = answer("CVE-2026-89407");
-        assertThat(pairHeadings(answer)).doesNotContain("Can your deployed application be exploited?", "Do this now");
+        assertThat(pairHeadings(answer)).doesNotContain("Can a deployed application be exploited?", "Do this now");
         assertThat(find(Table.class, answer).withClassName("cve-verdicts-table").single().getBodyRows()).hasSize(4);
         assertThat(text(answer)).doesNotContain("You are on", "your version is");
     }
@@ -155,9 +155,9 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         List<RouterLink> cards = lineCards("CVE-2026-89407");
         assertThat(cards).extracting(this::text).containsExactly(
                 "25.3 Fixed In 25.3.5 and later",
-                "24.10 Affects you Newest is 24.10.14",
+                "24.10 Affected Newest is 24.10.14",
                 "24.9 · yours Fix available In 24.9.26 and later",
-                "24.7 Affects you Newest is 24.7.19",
+                "24.7 Affected Newest is 24.7.19",
                 "24.4 Never affected Nothing to do",
                 "23.6 Never affected Nothing to do",
                 "14.14 Never affected Nothing to do",
@@ -209,7 +209,7 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         Section answer = answer("CVE-2021-33604");
         assertThat(find(Details.class, answer).all()).extracting(Details::isOpened).containsExactly(true, false, false);
         assertThat(pairHeadings(answer)).doesNotContain("Do this now");
-        assertThat(pairHeadings(answer)).contains("Can your deployed application be exploited?", "Vaadin's assessment",
+        assertThat(pairHeadings(answer)).contains("Can a deployed application be exploited?", "Vaadin's assessment",
                 "Source");
         // Nothing drawn empty: every paragraph and markdown block says something.
         assertThat(find(Paragraph.class, answer).all()).allSatisfy(
@@ -225,7 +225,7 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
     void every_settled_state_on_the_fixtures_has_its_words() {
         open("cve/CVE-2026-45292,CVE-2026-102276,CVE-2026-8763,CVE-2021-33604,CVE-2019-25028/24.9.21");
 
-        assertThat(word(card("CVE-2026-45292"))).isEqualTo("Affects you");
+        assertThat(word(card("CVE-2026-45292"))).isEqualTo("Affected");
         assertThat(title(card("CVE-2026-45292"))).isEqualTo("CVE-2026-45292 affects 24.9.21 through Spring Boot");
         assertThat(why(card("CVE-2026-45292"))).endsWith("no Vaadin release moves it.");
 
@@ -235,12 +235,12 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(title(card("CVE-2026-8763"))).isEqualTo("CVE-2026-8763 affects 24.9.21 through control-center-starter");
         assertThat(card("CVE-2026-8763").hasClassName("state-unresolved")).isTrue();
 
-        assertThat(word(card("CVE-2021-33604"))).isEqualTo("Does not affect you");
+        assertThat(word(card("CVE-2021-33604"))).isEqualTo("Not affected");
         assertThat(title(card("CVE-2021-33604"))).isEqualTo("CVE-2021-33604 does not affect 24.9.21");
         assertThat(why(card("CVE-2021-33604"))).startsWith("None. The advisory is about flow-server");
 
         // Never reported on the 24.9 line: not reported, and not called fixed, D-66.
-        assertThat(word(card("CVE-2019-25028"))).isEqualTo("Does not affect you");
+        assertThat(word(card("CVE-2019-25028"))).isEqualTo("Not affected");
         assertThat(title(card("CVE-2019-25028"))).isEqualTo("CVE-2019-25028 is not reported on 24.9.21");
     }
 
@@ -257,10 +257,10 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
 
         Section card = card("CVE-2016-1000027");
         assertThat(card.hasClassName("state-secure")).isTrue();
-        assertThat(word(card)).isEqualTo("Does not affect you");
+        assertThat(word(card)).isEqualTo("Not affected");
         assertThat(title(card)).isEqualTo("CVE-2016-1000027 does not affect 24.9.21");
-        assertThat(why(card)).endsWith("Every route to it comes from the Spring Boot your application declares, "
-                + "so the fix is a newer Spring Boot or a version property in your own pom; no Vaadin release moves it.");
+        assertThat(why(card)).endsWith("Every route to it comes from the Spring Boot the application declares, "
+                + "so the fix is a newer Spring Boot or a version property in the application's own pom; no Vaadin release moves it.");
     }
 
     @Test
@@ -268,7 +268,7 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         open("cve/CVE-2026-45292/24.7.19");
 
         Section card = card("CVE-2026-45292");
-        assertThat(word(card)).isEqualTo("Affects you");
+        assertThat(word(card)).isEqualTo("Affected");
         assertThat(title(card)).isEqualTo("CVE-2026-45292 affects 24.7.19");
         assertThat(find(Anchor.class, card).withClassName("verdict-action").exists()).isFalse();
     }
@@ -280,7 +280,7 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         open("cve/CVE-2026-89407/25.3.5");
 
         Section card = card("CVE-2026-89407");
-        assertThat(word(card)).isEqualTo("Fixed for you");
+        assertThat(word(card)).isEqualTo("Fixed");
         assertThat(title(card)).isEqualTo("CVE-2026-89407 is not reported on 25.3.5");
         assertThat(text(layer(answer("CVE-2026-89407"), "evidence"))).contains(
                 "Reported by our scans on 25.3.0 to 25.3.4, 5 releases, of the 25.3 line.",
@@ -343,8 +343,8 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         Section card = card("CVE-2026-89407");
         String copied = copy(card).getElement().getAttribute("data-answer");
         assertThat(copied).startsWith("Fix available: CVE-2026-89407 is fixed in 24.9.26\n"
-                + "You are on 24.9.21, which is affected. Upgrade to 24.9.26, a maintenance release in the minor you"
-                + " already use, and you are secure.\nScanned 2026-11-15\n");
+                + "24.9.21 is affected. Upgrade to 24.9.26, a maintenance release in the minor you"
+                + " already use, and nothing measured is left open on it.\nScanned 2026-11-15\n");
         // The last line is the address of this answer, so a ticket can come back to it, P-10.
         String address = copied.substring(copied.lastIndexOf('\n') + 1);
         assertThat(address).endsWith("/cve/CVE-2026-89407/24.9.21");

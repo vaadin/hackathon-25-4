@@ -44,7 +44,7 @@ Sign in as `guest`, on a card that stands alone, outside the application's frame
 
 ![The answer for one version](demo/screenshots/C2-version-fix-available.webp)
 
-**Paste advisory ids.** One or several, with or without your version. Each gets its own answer in the words the question deserves: fixed in a named release, affects you through Spring Boot, not assessed yet, does not affect you. "Copy answer for your ticket" puts the card's own words on the clipboard, which is what a support reply needs.
+**Paste advisory ids.** One or several, with or without your version. Each gets its own answer in the words the question deserves: fixed in a named release, affected through Spring Boot, not assessed yet, not affected. "Copy answer for your ticket" puts the card's own words on the clipboard, which is what a support reply needs.
 
 ![Five advisories answered at once](demo/screenshots/C4-cve-five-states.webp)
 

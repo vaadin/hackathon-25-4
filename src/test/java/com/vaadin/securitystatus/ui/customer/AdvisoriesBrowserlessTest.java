@@ -79,7 +79,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
         assertThat(text(grid.getCellComponent(0, "id"))).isEqualTo("CVE-2016-1000027");
         assertThat(text(grid.getCellComponent(0, "severity"))).isEqualTo("Critical");
         assertThat(text(grid.getCellComponent(0, "owner"))).isEqualTo("Vaadin issue");
-        assertThat(text(grid.getCellComponent(0, "verdict"))).isEqualTo("affects you");
+        assertThat(text(grid.getCellComponent(0, "verdict"))).isEqualTo("real risk");
         // The risk verdict in the error badge, then the row's chevron, D-194.
         Badge risk = $(Badge.class, grid.getCellComponent(0, "verdict")).single();
         assertThat(risk.getElement().getThemeList()).contains("error");
@@ -130,7 +130,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
     void the_risk_pill_shows_only_risk_rows_and_writes_the_flag() {
         navigate(AdvisoriesView.class);
         RouterLink risk = pill("verdict-risk");
-        assertThat(text(risk)).isEqualTo("affects you150");
+        assertThat(text(risk)).isEqualTo("real risk150");
         assertThat($(Span.class, risk).withClassName("pill-count").single().getText()).isEqualTo("150");
         assertThat(risk.getHref()).isEqualTo("advisories?verdict=risk");
 
@@ -141,7 +141,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
         assertThat(pill("verdict-risk").hasClassName("active")).isTrue();
         assertThat(pill("verdict-risk").getElement().getAttribute("aria-current")).isEqualTo("true");
         assertThat($(Paragraph.class).withClassName("advisories-total").single().getText())
-                .isEqualTo("150 of 535 advisories shown: affects you");
+                .isEqualTo("150 of 535 advisories shown: real risk");
         // The All pill takes the filter away.
         assertThat(pills().get(0).getHref()).isEqualTo("advisories");
         assertThat(text(pills().get(0))).isEqualTo("All535");
@@ -154,7 +154,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
         navigate(AdvisoriesView.class);
 
         assertThat(pills()).extracting(pill -> pill.getText() + " " + $(Span.class, pill).single().getText())
-                .containsExactly("All 535", "affects you 150", "used only in specific configurations 114",
+                .containsExactly("All 535", "real risk 150", "used only in specific configurations 114",
                         "used, no risk 74", "not used by Vaadin 32", "scanner false positive 38",
                         "already fixed in a release 5", "not on a current release 122");
     }

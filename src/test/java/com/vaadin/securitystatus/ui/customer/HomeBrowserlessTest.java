@@ -175,7 +175,7 @@ class HomeBrowserlessTest extends SpringBrowserlessTest {
                 "None unless a Vaadin 24 application declares observability-kit-starter and whoever can send a baggage header can reach it.");
         assertThat(texts("recent-says").get(2)).isEqualTo("None in a deployed application: it carries no Jackson.");
         assertThat(find(Badge.class).withClassName("verdict-chip").all()).extracting(Badge::getText).containsExactly(
-                "affects you", "used only in specific configurations", "not used by Vaadin", "not used by Vaadin",
+                "real risk", "used only in specific configurations", "not used by Vaadin", "not used by Vaadin",
                 "not used by Vaadin", "not used by Vaadin", "not used by Vaadin", "not used by Vaadin");
         assertThat(texts("recent-date").get(0)).isEqualTo("2026-11-17");
         // Only the verdict that affects the reader is drawn in the error variant.

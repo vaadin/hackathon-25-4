@@ -109,13 +109,13 @@ class PagesCacheTest {
     @Test
     void a_document_that_changed_upstream_is_read_again() {
         CasesIndex first = service.index();
-        host.replace(INDEX, host.fixture(INDEX).replace("\"risk\":\"affects you\"", "\"risk\":\"reworded\""));
+        host.replace(INDEX, host.fixture(INDEX).replace("\"risk\":\"real risk\"", "\"risk\":\"reworded\""));
         clock.advance(SecurityDataService.INDEX_FRESH_FOR.plusSeconds(1));
 
         CasesIndex second = service.index();
 
         assertThat(host.requestsFor(INDEX)).extracting(Request::status).containsExactly(200, 200);
-        assertThat(first.labels()).containsEntry("risk", "affects you");
+        assertThat(first.labels()).containsEntry("risk", "real risk");
         assertThat(second.labels()).containsEntry("risk", "reworded");
     }
 
