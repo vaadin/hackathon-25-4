@@ -28,6 +28,7 @@ import com.vaadin.securitystatus.data.DataRefreshSignal;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.ui.common.AiSurfaces;
 import com.vaadin.securitystatus.ui.common.AppBar;
+import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.common.ViewHeading;
 
 import jakarta.annotation.security.RolesAllowed;

@@ -50,7 +50,7 @@ import com.vaadin.securitystatus.team.explorer.ExplorerRules;
 import com.vaadin.securitystatus.team.explorer.ReleaseRules;
 import com.vaadin.securitystatus.ui.common.AdvisoryIds;
 import com.vaadin.securitystatus.ui.common.DataOutageNotice;
-import com.vaadin.securitystatus.ui.team.DrawerContent;
+import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.team.InternalLayout;
 
 import jakarta.annotation.security.RolesAllowed;

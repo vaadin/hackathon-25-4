@@ -3,6 +3,7 @@ package com.vaadin.securitystatus.ui.customer;
 import static com.vaadin.securitystatus.ui.common.Parts.css;
 import static com.vaadin.securitystatus.ui.common.Parts.decorative;
 import static com.vaadin.securitystatus.ui.common.Parts.notice;
+import static com.vaadin.securitystatus.ui.common.Parts.panelSection;
 
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,7 @@ import com.vaadin.securitystatus.data.model.CasesIndex;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.ui.common.AiSurfaces;
 import com.vaadin.securitystatus.ui.common.DataOutageNotice;
+import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.common.nav.Address;
 import com.vaadin.securitystatus.ui.common.nav.QueryFlag;
 
@@ -72,7 +74,7 @@ import jakarta.annotation.security.PermitAll;
 @PermitAll
 // The ask arrives through a bean, which the production bundle's scanner does not follow, D-149.
 @Uses(MessageInput.class)
-public final class AdvisoriesView extends Composite<Div> implements BeforeEnterObserver {
+public final class AdvisoriesView extends Composite<Div> implements BeforeEnterObserver, DrawerContent {
 
     /** What the list is drawn from: the index, or nothing when it could not be read. */
     private record Loaded(Optional<CasesIndex> index, List<AdvisoryCatalogEntry> ordered) {
@@ -90,6 +92,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final Paragraph total = new Paragraph();
     private final Span aside = new Span();
     private final Div outage = new Div();
+    /** The plain language ask, for the team only. */
+    private @Nullable Component ask;
     /** The index's customer words for the verdicts, as last drawn. */
     private Map<String, String> labels = Map.of();
 
@@ -112,7 +116,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // The ask exists only for the team, and the security context is asked
         // once, here: an anonymous reader gets no box and so no model call, D-141.
         if (authentication.hasRole(Roles.SECURITY)) {
-            ai.ifAvailable(surfaces -> getContent().add(surfaces.advisoryAsk(narrowed::set)));
+            ai.ifAvailable(surfaces -> getContent().add(ask = surfaces.advisoryAsk(narrowed::set)));
         }
         getContent().add(total, grid);
 
@@ -125,6 +129,20 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
             path.get();
             draw(loaded.get(), verdict.get(), narrowed.get());
         });
+    }
+
+    /**
+     * The verdict pills and the ask, moved out of the page into the internal
+     * shell's left panel, D-282. The customer shell never asks, so there they
+     * stay above the list.
+     */
+    @Override
+    public Component drawerContent() {
+        var panel = css(new Div(panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
+        if (ask != null) {
+            panel.add(panelSection(getTranslation("advisories.panel.ask"), ask));
+        }
+        return panel;
     }
 
     /** The grid of the list, for the tests that read its rows; the assistant drives a grid of its own. */
@@ -141,6 +159,15 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // The list is served at /advisories and, inside the internal shell, at /findings/advisories:
         // its own links keep the address it was opened at, so the team keeps its side panel, D-237.
         path.set(event.getLocation().getPath());
+        // Flow keeps this view across the two addresses, so the filters come back into the page
+        // on every navigation and the internal shell takes them again, D-282.
+        if (pills.getParent().filter(getContent()::equals).isEmpty()) {
+            int at = getContent().indexOf(total);
+            getContent().addComponentAtIndex(at, pills);
+            if (ask != null) {
+                getContent().addComponentAtIndex(at + 1, ask);
+            }
+        }
         verdict.set(AdvisoryRules.verdict(Address.first(event.getLocation().getQueryParameters(),
                 QueryFlag.VERDICT)));
     }

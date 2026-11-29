@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
 
+import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.ui.customer.AdvisoriesTesting;
@@ -34,5 +37,24 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
 
         assertThat(getCurrentView()).isInstanceOf(CveView.class);
         assertThat(currentLocation()).isEqualTo("findings/cve/CVE-2016-1000027");
+    }
+
+    // D-282: inside the internal shell the verdicts sit in the left panel; at /advisories they stay in the page
+    @Test
+    void the_verdicts_move_to_the_left_panel_inside_the_internal_shell_only() {
+        navigate("findings/advisories", AdvisoriesView.class);
+        assertThat(inRoutePanel($(Nav.class).withClassName("verdict-pills").single())).isTrue();
+
+        navigate("advisories", AdvisoriesView.class);
+        assertThat(inRoutePanel($(Nav.class).withClassName("verdict-pills").single())).isFalse();
+    }
+
+    private static boolean inRoutePanel(Component component) {
+        for (Component at = component; at != null; at = at.getParent().orElse(null)) {
+            if (at instanceof HasStyle styled && styled.hasClassName("internal-route-panel")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

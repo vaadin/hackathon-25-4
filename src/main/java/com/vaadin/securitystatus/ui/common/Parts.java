@@ -1,8 +1,11 @@
 package com.vaadin.securitystatus.ui.common;
 
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.HasStyle;
+import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Section;
 import com.vaadin.flow.component.html.Table;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
@@ -39,6 +42,13 @@ public final class Parts {
     /** A paragraph of text with one class: the hints, leads and notes of every screen. */
     public static Paragraph paragraph(String className, String text) {
         return css(new Paragraph(text), className);
+    }
+
+    /** One titled group of a left panel's filters, D-282. */
+    public static Section panelSection(String heading, Component... content) {
+        var section = css(new Section(css(new H2(heading), "explorer-panel-heading")), "panel-section");
+        section.add(content);
+        return section;
     }
 
     /** A table of an answer, in the prototype's frame, with its header row. */

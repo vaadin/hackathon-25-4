@@ -55,7 +55,7 @@ import com.vaadin.securitystatus.team.explorer.ReleaseRules;
 import com.vaadin.securitystatus.ui.common.DataOutageNotice;
 import com.vaadin.securitystatus.ui.common.nav.Address;
 import com.vaadin.securitystatus.ui.common.nav.QueryFlag;
-import com.vaadin.securitystatus.ui.team.DrawerContent;
+import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.team.InternalLayout;
 
 import jakarta.annotation.security.RolesAllowed;

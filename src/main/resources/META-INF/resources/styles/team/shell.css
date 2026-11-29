@@ -67,6 +67,13 @@ vaadin-app-layout.internal-shell:not([overlay])::part(drawer) {
     overflow: hidden;
 }
 
+/* One titled group of a route's filters in that panel, D-282. */
+.panel-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
 .internal-frame {
     display: flex;
     align-items: stretch;

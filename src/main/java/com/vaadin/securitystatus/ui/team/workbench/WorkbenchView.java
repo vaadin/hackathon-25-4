@@ -3,6 +3,7 @@ package com.vaadin.securitystatus.ui.team.workbench;
 import static com.vaadin.securitystatus.ui.common.Parts.answerTable;
 import static com.vaadin.securitystatus.ui.common.Parts.css;
 import static com.vaadin.securitystatus.ui.common.Parts.notice;
+import static com.vaadin.securitystatus.ui.common.Parts.panelSection;
 import static com.vaadin.securitystatus.ui.common.Parts.paragraph;
 
 import java.time.LocalDate;
@@ -78,6 +79,7 @@ import com.vaadin.securitystatus.team.workbench.VerdictYaml.Handover;
 import com.vaadin.securitystatus.team.workbench.VerdictYaml;
 import com.vaadin.securitystatus.ui.common.AiSurfaces;
 import com.vaadin.securitystatus.ui.common.DataOutageNotice;
+import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.common.nav.Address;
 import com.vaadin.securitystatus.ui.common.nav.QueryFlag;
 import com.vaadin.securitystatus.ui.team.InternalLayout;
@@ -101,7 +103,7 @@ import jakarta.annotation.security.RolesAllowed;
 @PageTitle("workbench.title")
 @Menu(order = 2, title = "workbench.menu")
 @RolesAllowed(Roles.SECURITY)
-public final class WorkbenchView extends Composite<Div> implements BeforeEnterObserver {
+public final class WorkbenchView extends Composite<Div> implements BeforeEnterObserver, DrawerContent {
 
     static final String PATH = "findings/workbench";
     private static final DateTimeFormatter SAVED_AT = new DateTimeFormatterBuilder()
@@ -126,6 +128,8 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
     private final Paragraph lead = new Paragraph();
     private final Paragraph hint = new Paragraph();
     private final Nav filter = new Nav();
+    /** The left panel: the words typed and the series, D-282. */
+    private final Div panel = new Div();
     private final Div outage = new Div();
     private final Div queue = new Div();
     private final Details summaryFold = new Details();
@@ -205,7 +209,10 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         formDock.setSummary(foldSummary(getTranslation("workbench.home")));
         formDock.add(composer);
 
-        getContent().add(ReleaseView.back(), outage, lead, hint, filter, search, matching, queue, formDock, summaryFold, footer, draftsSection());
+        panel.addClassName("explorer-panel");
+        panel.add(panelSection(getTranslation("workbench.panel.search"), search, matching),
+                panelSection(getTranslation("workbench.panel.series"), filter));
+        getContent().add(ReleaseView.back(), outage, lead, hint, queue, formDock, summaryFold, footer, draftsSection());
 
         var generatedAt = refresh.generatedAt();
         Signal<Optional<VerdictQueue>> read = Signal.computed(() -> {
@@ -247,6 +254,11 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
 
     Grid<VerdictDraft> draftList() {
         return draftList;
+    }
+
+    @Override
+    public Component drawerContent() {
+        return panel;
     }
 
     @Override

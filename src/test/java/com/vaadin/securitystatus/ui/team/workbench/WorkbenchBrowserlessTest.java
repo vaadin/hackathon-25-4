@@ -25,6 +25,7 @@ import org.springframework.util.FileSystemUtils;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.internal.ShortcutsKt;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.HasValue;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.button.Button;
@@ -38,6 +39,7 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Input;
 import com.vaadin.flow.component.html.NativeButton;
 import com.vaadin.flow.component.html.NativeForm;
+import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Table;
 import com.vaadin.flow.component.html.TableRow;
@@ -141,6 +143,16 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
         view = navigate("findings/workbench?q=nothing-is-called-this", WorkbenchView.class);
         assertThat(rows(view)).isEmpty();
         assertThat(text("workbench-matching")).isEqualTo("No package in the queue matches nothing-is-called-this.");
+    }
+
+    // D-282: the words and the series chips sit in the left panel, under the destinations
+    @Test
+    void the_filters_sit_in_the_left_panel() {
+        navigate("findings/workbench", WorkbenchView.class);
+        assertThat(inRoutePanel($(TextField.class).withClassName("workbench-search").single()))
+                .isTrue();
+        assertThat(inRoutePanel($(Nav.class).withClassName("workbench-series").single()))
+                .isTrue();
     }
 
     // WRK-02
@@ -556,6 +568,15 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
 
     private static List<VerdictDraft> items(Grid<VerdictDraft> grid) {
         return grid.getListDataView().getItems().toList();
+    }
+
+    private static boolean inRoutePanel(Component component) {
+        for (Component at = component; at != null; at = at.getParent().orElse(null)) {
+            if (at instanceof HasStyle styled && styled.hasClassName("internal-route-panel")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void select(WorkbenchView view, String name) {
