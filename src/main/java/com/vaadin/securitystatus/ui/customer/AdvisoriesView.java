@@ -159,9 +159,11 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // The list is served at /advisories and, inside the internal shell, at /findings/advisories:
         // its own links keep the address it was opened at, so the team keeps its side panel, D-237.
         path.set(event.getLocation().getPath());
-        // Flow keeps this view across the two addresses, so the filters come back into the page
-        // on every navigation and the internal shell takes them again, D-282.
-        if (pills.getParent().filter(getContent()::equals).isEmpty()) {
+        // Flow keeps this view across the two addresses, so the filters the internal shell took
+        // come back into the page at /advisories. Inside the shell they stay in its panel: a pill
+        // followed there keeps the same layout, which is not asked for the panel again, D-282.
+        if (!event.getLocation().getPath().startsWith("findings/")
+                && pills.getParent().filter(getContent()::equals).isEmpty()) {
             int at = getContent().indexOf(total);
             getContent().addComponentAtIndex(at, pills);
             if (ask != null) {

@@ -49,6 +49,17 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
         assertThat(inRoutePanel($(Nav.class).withClassName("verdict-pills").single())).isFalse();
     }
 
+    // D-282: a pill followed inside the internal shell keeps the pills in the left panel
+    @Test
+    void a_pill_followed_inside_the_internal_shell_keeps_the_verdicts_in_the_left_panel() {
+        navigate("findings/advisories", AdvisoriesView.class);
+        navigate("findings/advisories?verdict=risk", AdvisoriesView.class);
+
+        Nav pills = $(Nav.class).withClassName("verdict-pills").single();
+        assertThat(inRoutePanel(pills)).isTrue();
+        assertThat(pills.getChildren()).isNotEmpty();
+    }
+
     private static boolean inRoutePanel(Component component) {
         for (Component at = component; at != null; at = at.getParent().orElse(null)) {
             if (at instanceof HasStyle styled && styled.hasClassName("internal-route-panel")) {
