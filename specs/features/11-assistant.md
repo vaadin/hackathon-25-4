@@ -35,7 +35,7 @@ The chat panel on the internal screens, its tools over the measured data, the im
 | The model calling tools past the limit | The gave up sentence with the count |
 | An image with no readable id | The assistant says what it could not read and asks for the id |
 | No model, development or tests | The recorded answers reply, and the panel says it is recorded answers |
-| No model, production build, or a build with the model and no key | No Assistant button, no ask on the advisories list, no fill on the workbench, D-236, D-281 |
+| No model, production build | No Assistant button, no ask on the advisories list, no fill on the workbench, D-236 |
 
 ## Acceptance criteria
 
