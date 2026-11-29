@@ -102,6 +102,8 @@ Signals end to end (`SharedValueSignal`, effects bound to a component's life, `b
 
 ## Two UIs, one removable
 
+The architecture is drawn in [`specs/03-architecture.md`](specs/03-architecture.md#at-a-glance): what talks to what at run time, and which package may import which.
+
 The code is split so the team's half can be deleted if it is not wanted:
 
 The shared part is `data`, `security` and `ui/common`: the Pages client and cache, Spring Security and the CSP, and what both UIs draw. The customer's part is `customer` and `ui/customer`, its rules and its views. The team's part is `team` and `ui/team`: the explorer, the workbench, the assistant and diagnostics.
@@ -155,6 +157,7 @@ Five more findings died on the way: three were already documented, two were alre
 | File | Contents |
 | --- | --- |
 | `specs/` | The contract, written before the code. Start at `specs/00-overview.md` |
+| [`specs/03-architecture.md`](specs/03-architecture.md#at-a-glance) | The architecture, in two diagrams |
 | `specs/FEEDBACK-25.4.md`, `specs/FEEDBACK-PLATFORM.md` | Every missing API, bug and workaround, in 25.4 and older |
 | `specs/implementation/DECISIONS.md` | 278 decisions, each with why and how to revert it |
 | `specs/implementation/REPORT.md` | How the build went, the timeline, the comparison with the originals, what is not done |
