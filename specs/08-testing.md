@@ -8,7 +8,7 @@
 | Browserless | `*BrowserlessTest` | `./mvnw test` | Every view behaviour that does not need pixels: rendering, navigation, signals, refusals |
 | End to end | `*IT` | `./mvnw verify -Pit` | The closed list below |
 
-Browserless wherever possible, a browser only where it must: a download's bytes, a file upload through the real widget, the theme switch before first paint, CSP in a real browser. The browserless additions this release ships are used deliberately: the JUnit 6 `BrowserlessExtension` drives the one test that needs no Spring context while every other view test extends `SpringBrowserlessTest`, the component testers drive uploads and constraints, and the AI view testing support drives the assistant against the mock provider.
+Browserless wherever possible, a browser only where it must: a download's bytes, a file upload through the real widget, the theme switch before first paint, CSP in a real browser. The browserless additions this release ships are used deliberately: every view test extends `SpringBrowserlessTest`, and the component testers drive uploads and constraints.
 
 ## The closed IT list
 
@@ -23,14 +23,12 @@ The browser tier stays small because it is slow and flaky in proportion to its s
 | `ExportsProxyIT` | One proxied per release file streams through with its content type |
 | `ThemeFirstPaintIT` | A dark preference paints dark before first paint, no flash |
 | `CspIT` | The policy header is enforced and the application still works |
-| `AssistantPanelIT` | One exchange against the mock provider in a real browser |
 | `DenyByDefaultIT` | With no session, only the sign in and the static assets answer, and every other page and method goes to sign in, D-235, D-258 |
 
 ## Determinism
 
 - No network: the data service answers from the fixtures in `src/test/resources/pages/` through the same cache code paths, loaded by a test configuration that points `PagesClient` at the classpath.
 - No wall clock: the `Clock` bean is fixed in the test profile, because "scanned today" wording depends on it.
-- No live model: cassettes, per `06-ai.md`. Tests that really call one carry the `live-ai` tag, which the pom's `surefire.excludedGroups` keeps out of every default run; CI's live job lifts the exclusion explicitly. A `live-ai` test sits in the unit tier by suffix but is not part of the gate, and this sentence is the rule that makes that honest.
 - No `Thread.sleep`: framework waits, or `runPendingSignalsTasks()` after mutating a shared signal from another session.
 
 ## Multi user

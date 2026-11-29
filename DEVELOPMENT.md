@@ -22,11 +22,11 @@ rm -rf src/main/java/com/vaadin/securitystatus/team \
        src/main/resources/META-INF/resources/styles/team
 # remove the styles/team imports at the end of styles.css
 # remove the team's tests under src/test/java/.../team and .../ui/team
-# remove the team's specifications: features and epics 08 to 12, and the rows of
+# remove the team's specifications: features and epics 08 to 10 and 12, and the rows of
 # 01-foundation.md and US-1.2 that ShellSecurityBrowserlessTest verifies
 ```
 
-No test outside the team's folders names a team class, which `TeamIsRemovableTest` checks. The browser tests walk the team's pages by address and lose their team cases: `AssistantPanelIT` and `ExportsProxyIT` whole, `CspIT` and `DenyByDefaultIT` in part.
+No test outside the team's folders names a team class, which `TeamIsRemovableTest` checks. The browser tests walk the team's pages by address and lose their team cases: `ExportsProxyIT` whole, `CspIT` and `DenyByDefaultIT` in part.
 
 ## Without a Vaadin licence
 
@@ -46,10 +46,10 @@ If you use commercial components, pass the license key as a build secret:
 docker build --secret id=proKey,src=$HOME/.vaadin/proKey .
 ```
 
-A host that cannot mount build secrets, such as v-herd, takes build arguments instead: `proKey` carries the `proKey` value of `~/.vaadin/proKey`, and `mavenprofiles=production` leaves the model out, which a container with no `OPENAI_API_KEY` needs to start: Spring AI refuses to build its OpenAI models without a key. A server licence key, `offlinekey`, does not cover `vaadin-pdf-viewer` 25.4.0-beta1 and fails the build. Without a key the build shows Vaadin's commercial banner instead of failing. The container is told how people sign in with `SPRING_PROFILES_ACTIVE`, `demo` or `cas`, and gets `OPENAI_API_KEY` when the assistant is wanted, which also needs the image built with the model, the Dockerfile's default. Under `demo` the accounts are `team` / `team` and `guest` / `guest` unless `SECURITYSTATUS_DEMO_TEAM_NAME`, `SECURITYSTATUS_DEMO_TEAM_PASSWORD`, `SECURITYSTATUS_DEMO_GUEST_NAME` and `SECURITYSTATUS_DEMO_GUEST_PASSWORD` name others. The image runs in 512 MB.
+A host that cannot mount build secrets, such as v-herd, takes build arguments instead: `proKey` carries the `proKey` value of `~/.vaadin/proKey`. A server licence key, `offlinekey`, does not cover `vaadin-pdf-viewer` 25.4.0-beta1 and fails the build. Without a key the build shows Vaadin's commercial banner instead of failing. The container is told how people sign in with `SPRING_PROFILES_ACTIVE`, `demo` or `cas`. Under `demo` the accounts are `team` / `team` and `guest` / `guest` unless `SECURITYSTATUS_DEMO_TEAM_NAME`, `SECURITYSTATUS_DEMO_TEAM_PASSWORD`, `SECURITYSTATUS_DEMO_GUEST_NAME` and `SECURITYSTATUS_DEMO_GUEST_PASSWORD` name others. The image runs in 512 MB.
 
 ```bash
-docker build --build-arg mavenprofiles=production -t security-status .
+docker build -t security-status .
 docker run -p 8080:8080 -e SPRING_PROFILES_ACTIVE=demo \
     -e SECURITYSTATUS_DEMO_TEAM_NAME=alice -e SECURITYSTATUS_DEMO_TEAM_PASSWORD=secret security-status
 ```

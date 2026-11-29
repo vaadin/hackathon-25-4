@@ -112,42 +112,6 @@ const teamShots = [
     await page.goto(`${BASE}/findings/workbench`);
     await settle();
   }],
-  ['T6-workbench-ai-fill.png', 'A pasted report fills the form, and the YAML follows the typing',
-    async (page) => {
-      await page.locator('text=com.fasterxml.jackson.core:jackson-core').first().click();
-      await settle();
-      await page.locator('.workbench-fold-label', { hasText: /^Write a verdict$/ }).click();
-      await settle();
-      await page.locator('vaadin-text-area textarea').first().fill(
-        'GHSA-h46c-h94j-95f3: jackson-core: ReDoS through quadratic backtracking in number parsing.'
-        + ' Package: com.fasterxml.jackson.core:jackson-core (Maven). Patched: 2.21.7.'
-        + ' Tracked as CVE-2026-89407.');
-      await page.locator('vaadin-button:has-text("Fill the form")').click();
-      await page.waitForSelector('[class*=marker]', { timeout: 60000 }).catch(() => {});
-      await settle(1500);
-    }],
-  ['T7-advisories-gridai.png', 'The catalogue narrowed in plain words, with a way back', async (page) => {
-    await page.goto(`${BASE}/advisories`);
-    await settle();
-    await page.locator('vaadin-text-area textarea').first().fill('show the critical ones still open on 24.9');
-    await page.keyboard.press('Enter');
-    await page.waitForFunction(() => /\d+ of \d+ advisories/.test(document.body.innerText), null,
-      { timeout: 60000 }).catch(() => {});
-    await settle(1200);
-  }],
-  ['T9-assistant.png', 'The assistant answers from the measurements, and names what it read',
-    async (page) => {
-      await page.goto(`${BASE}/findings`);
-      await page.locator('vaadin-button.assistant-toggle').click();
-      await settle();
-      await page.locator('.assistant-panel vaadin-message-input textarea').fill('Is 24.9.21 safe?');
-      await page.keyboard.press('Enter');
-      await page.waitForFunction(() => {
-        const items = document.querySelectorAll('.assistant-panel vaadin-message');
-        return items.length >= 2 && !items[items.length - 1].textContent.includes('Typing');
-      }, null, { timeout: 90000 }).catch(() => {});
-      await settle(1200);
-    }],
   ['T8-diagnostics.png', 'The board that counted this very walk, live', async (page) => {
     await page.goto(`${BASE}/diagnostics`);
     await settle(1200);

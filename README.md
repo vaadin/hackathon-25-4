@@ -5,14 +5,14 @@ A rebuild of Vaadin's two security status pages on Vaadin 25.4, built specificat
 1. **Turn the prototype into a production ready Vaadin application** that can be served from vaadin.com.
 2. **Cover the new features of Vaadin 25.4** and report the bugs and issues found on the way.
 
-The originals live in vaadin/cve-status: two static JavaScript pages on GitHub Pages that compute everything in the reader's browser from the published JSON. One answers customers ("is my Vaadin version safe, and what do I do?"), the other is the security team's findings explorer behind a client side gate. This application answers the same questions from the same JSON as one Vaadin Flow application, with a real sign in, real addresses, server side parsing of scanner reports, and two things the originals do not have: an AI assistant for the team and a diagnostics board.
+The originals live in vaadin/cve-status: two static JavaScript pages on GitHub Pages that compute everything in the reader's browser from the published JSON. One answers customers ("is my Vaadin version safe, and what do I do?"), the other is the security team's findings explorer behind a client side gate. This application answers the same questions from the same JSON as one Vaadin Flow application, with a real sign in, real addresses, server side parsing of scanner reports, and one thing the originals do not have: a diagnostics board.
 
 Nothing is copied from the JavaScript code. It was read for behaviour only.
 
 ## How it was built
 
-1. **Specifications first.** One prompt in plan mode produced `specs/`: an overview, the cross cutting documents and thirteen epics with acceptance criteria and named test cases. The brief is `specs/PROMPT.md`. The specs carried one standing order: write down every bug, missing API and workaround as you hit it.
-2. **Thirteen epics, unattended.** One agent session per epic, from 20 to 22 November, each closing with its gate green and every decision it took on its own written to `specs/implementation/DECISIONS.md`, with how to revert it.
+1. **Specifications first.** One prompt in plan mode produced `specs/`: an overview, the cross cutting documents and twelve epics with acceptance criteria and named test cases. The brief is `specs/PROMPT.md`. The specs carried one standing order: write down every bug, missing API and workaround as you hit it.
+2. **Twelve epics, unattended.** One agent session per epic, from 20 to 22 November, each closing with its gate green and every decision it took on its own written to `specs/implementation/DECISIONS.md`, with how to revert it.
 3. **Aligned with the live prototype.** Seven more sessions compared every screen with the live pages on the same data and moved the app to the prototype's layout and wording.
 4. **Polished by hand.** With the dev loop running, view by view in the browser and on a phone, through `specs/implementation/DECISIONS.md` and `specs/implementation/NEEDS-A-PERSON.md` together with the agent.
 5. **Findings to issues.** Every row in `specs/FEEDBACK-25.4.md` was reduced to a minimal project, searched for duplicates and posted only after review. The pipeline is `specs/issues/README.md`.
@@ -21,12 +21,11 @@ Nothing is copied from the JavaScript code. It was read for behaviour only.
 
 ```bash
 ./mvnw                       # the application on 8080, reading the published JSON
-./mvnw verify                # unit and browserless tests: no licence, no key, no network
+./mvnw verify                # unit and browserless tests: no licence, no network
 ./mvnw verify -Pit           # adds the browser tests
-OPENAI_API_KEY=... ./mvnw    # the assistant with a live model, the ai profile turns on by itself
 ```
 
-Every page asks for a sign in. Use `team` / `team` for the team's pages or `guest` / `guest` for a reader without the role; they are demo accounts of the default `demo` profile and they are in the source on purpose. Against vaadin.com's own single sign on, run the `cas` profile instead, where a verified vaadin.com email is what grants the team role. Without a key the assistant replays recorded answers in development and is not offered in production. `specs/implementation/DEMO.md` is the walk through, and [Running it in detail](#running-it-in-detail) at the end covers the dev loop, mock data, keys and production.
+Every page asks for a sign in. Use `team` / `team` for the team's pages or `guest` / `guest` for a reader without the role; they are demo accounts of the default `demo` profile and they are in the source on purpose. Against vaadin.com's own single sign on, run the `cas` profile instead, where a verified vaadin.com email is what grants the team role. `specs/implementation/DEMO.md` is the walk through, and [Running it in detail](#running-it-in-detail) at the end covers the dev loop, mock data, keys and production.
 
 ## How to use it
 
@@ -54,17 +53,13 @@ Sign in as `guest`, on a card that stands alone, outside the application's frame
 
 ### As the security team
 
-Sign in as `team`. Four more pages appear, and the assistant with them.
+Sign in as `team`. Four more pages appear.
 
 ![The findings explorer](demo/screenshots/T1-explorer.webp)
 
 **`/findings`** is the map: every maintained line, with the Vaadin and the Spring Boot half of each kept apart, and a filter that narrows everything to the products an application actually declares. What you turn off is written into the address, so a narrowed view can be sent to somebody.
 
-**`/findings/workbench`** is where the work is decided. The queue is one row per package, ranked by how much a single verdict would close. A package that already carries verdicts opens with the form filled from the newest of them, D-278. Paste a security report into the form and the AI fills the fields it can support, marking each one; the YAML follows the typing, and nothing is saved, and nothing reaches GitHub, until a person presses the button.
-
-![The verdict workbench, filled from a pasted report](demo/screenshots/T6-workbench-ai-fill.webp)
-
-**The assistant** answers from the same measurements and says which file it read. It refuses rather than guesses: ask it something the data cannot settle and it says the measurements do not say.
+**`/findings/workbench`** is where the work is decided. The queue is one row per package, ranked by how much a single verdict would close. A package that already carries verdicts opens with the form filled from the newest of them, D-278. The YAML follows the typing, and nothing is saved, and nothing reaches GitHub, until a person presses the button.
 
 **`/diagnostics`** is the board, fed by the navigation and request events of the service event bus, so it counts the walk you just did.
 
@@ -74,11 +69,7 @@ A scanner report dropped in, read on the server, and answered:
 
 ![A scanner report uploaded and triaged](demo/video/scan-triage.gif)
 
-A security report pasted into the workbench, filling the verdict the team is about to write:
-
-![The verdict form filled from a pasted report](demo/video/verdict-fill.gif)
-
-Those two are the moments worth seeing. The whole of each walk is a video, which GitHub will not play inside this page and offers as a download: [the customer half](demo/video/customer.mp4), 1:08, and [the team half](demo/video/team.mp4), 2:40.
+That is the moment worth seeing. The whole of each walk is a video, which GitHub will not play inside this page and offers as a download: [the customer half](demo/video/customer.mp4), 1:08, and [the team half](demo/video/team.mp4), 2:40.
 
 All of it is made by the two scripts in `demo/`, against the committed fixtures rather than live data, so every number is the same on every run, and neither of them presses anything that writes.
 
@@ -94,11 +85,10 @@ All of it is made by the two scripts in `demo/`, against the committed fixtures 
 | `/findings` | Team: the findings explorer, series by series, filtered by product |
 | `/findings/workbench` | Team: the verdict queue, the form, drafts shared by the team, the handover to GitHub |
 | `/diagnostics` | Team: navigation, request and session counts from the service event bus, as a board |
-| The chat icon | Team: the assistant, with tools over the same data and a photo from the phone's camera |
 
 ## What 25.4 it exercises
 
-Signals end to end (`SharedValueSignal`, effects bound to a component's life, `bindVisible`, `bindChildren`), the AI orchestrator with tools, Grid AI and Form AI, `UploadCapture` for the phone camera, the modular upload (`UploadManager`, `UploadButton`, `UploadDropZone`), the `Download` API and the PDF Viewer, `GridContextMenu.setDynamicContentProvider`, FormLayout side labels, `NativeForm`, the navigation and request events on the service event bus, declared JavaScript with `@JsExpression`, the Dashboard, SideNav and Breadcrumbs, Aura with light and dark, browserless tests on JUnit 6, and the dev loop CLI. On Spring Boot 4 and Java 21.
+Signals end to end (`SharedValueSignal`, effects bound to a component's life, `bindVisible`, `bindChildren`), the modular upload (`UploadManager`, `UploadButton`, `UploadDropZone`), the `Download` API and the PDF Viewer, `GridContextMenu.setDynamicContentProvider`, FormLayout side labels, `NativeForm`, the navigation and request events on the service event bus, declared JavaScript with `@JsExpression`, the Dashboard, SideNav and Breadcrumbs, Aura with light and dark, browserless tests on JUnit 6, and the dev loop CLI. On Spring Boot 4 and Java 21.
 
 ## Two UIs, one removable
 
@@ -106,13 +96,13 @@ The architecture is drawn in [`specs/03-architecture.md`](specs/03-architecture.
 
 The code is split so the team's half can be deleted if it is not wanted:
 
-The shared part is `data`, `security` and `ui/common`: the Pages client and cache, Spring Security and the CSP, and what both UIs draw. The customer's part is `customer` and `ui/customer`, its rules and its views. The team's part is `team` and `ui/team`: the explorer, the workbench, the assistant and diagnostics.
+The shared part is `data`, `security` and `ui/common`: the Pages client and cache, Spring Security and the CSP, and what both UIs draw. The customer's part is `customer` and `ui/customer`, its rules and its views. The team's part is `team` and `ui/team`: the explorer, the workbench and diagnostics.
 
 Delete `team/`, `ui/team/`, `styles/team/` with its imports in `styles.css`, the team's tests and the team's specifications, and the application still builds and serves the customer pages. `TeamIsRemovableTest` keeps it that way, and `DEVELOPMENT.md` has the steps.
 
 ## The issues this build opened
 
-Sixteen issues and six comments on existing ones, each issue with a reproducer project zipped under `specs/issues/projects/`, and one fix. They carry the `Hackathon 25.4:` prefix, or `PiT 25.4:` for a finding older than this release, and are listed in the platform tracker, https://github.com/vaadin/platform/issues/9642.
+Fourteen issues and six comments on existing ones, each issue with a reproducer project zipped under `specs/issues/projects/`, and one fix. They carry the `Hackathon 25.4:` prefix, or `PiT 25.4:` for a finding older than this release, and are listed in the platform tracker, https://github.com/vaadin/platform/issues/9642.
 
 **vaadin/flow**
 
@@ -126,8 +116,6 @@ Sixteen issues and six comments on existing ones, each issue with a reproducer p
 **vaadin/flow-components**
 
 - [#10752](https://github.com/vaadin/flow-components/issues/10752) Button refuses bindEnabled beside disable on click, also in the new UNTIL_RESPONSE mode
-- [#10753](https://github.com/vaadin/flow-components/issues/10753) GridAIController cannot narrow a grid the application already has
-- [#10754](https://github.com/vaadin/flow-components/issues/10754) A failed AI turn writes a fixed English sentence the application cannot replace
 - [#10755](https://github.com/vaadin/flow-components/issues/10755) Breadcrumbs in ROUTER mode cannot show an item that is not a route of the application
 - [#10779](https://github.com/vaadin/flow-components/issues/10779) ComboBox.bindValue before setItems drops the bound value, with only a log line
 
@@ -159,7 +147,7 @@ Five more findings died on the way: three were already documented, two were alre
 | `specs/` | The contract, written before the code. Start at `specs/00-overview.md` |
 | [`specs/03-architecture.md`](specs/03-architecture.md#at-a-glance) | The architecture, in two diagrams |
 | `specs/FEEDBACK-25.4.md`, `specs/FEEDBACK-PLATFORM.md` | Every missing API, bug and workaround, in 25.4 and older |
-| `specs/implementation/DECISIONS.md` | 278 decisions, each with why and how to revert it |
+| `specs/implementation/DECISIONS.md` | 260 decisions, each with why and how to revert it |
 | `specs/implementation/REPORT.md` | How the build went, the timeline, the comparison with the originals, what is not done |
 | `specs/implementation/DEMO.md` | The demo, step by step |
 | `DEVELOPMENT.md` | Development notes, the licence, removing the team |
@@ -176,7 +164,7 @@ Five more findings died on the way: three were already documented, two were alre
 .vaadin/vaadin-dev stop
 ```
 
-Use one or the other: both take port 8080. To pass environment variables or Maven profiles to the dev loop, set them before `start`, for example `VAADIN_DEV_DAEMON_OPTS="-Dvaadin.dev.mavenArgs=-Pai"`. The daemon keeps the environment it was first started with, so to change a variable run `.vaadin/vaadin-dev shutdown` before `start`; `stop` alone is not enough.
+Use one or the other: both take port 8080. To pass environment variables or Maven profiles to the dev loop, set them before `start`, Maven arguments through `VAADIN_DEV_DAEMON_OPTS="-Dvaadin.dev.mavenArgs=..."`. The daemon keeps the environment it was first started with, so to change a variable run `.vaadin/vaadin-dev shutdown` before `start`; `stop` alone is not enough.
 
 ### Real data or mock data
 
@@ -194,7 +182,6 @@ SECURITYSTATUS_PAGES_BASE_URL=http://localhost:8082/cve-status/ ./mvnw
 
 | Setting | What it does | Without it |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | Turns the `ai` Maven profile on by itself and the assistant answers with a live model | Development replays recorded answers; production does not offer the assistant |
 | Vaadin licence, `~/.vaadin/proKey` or `offlineKey` | The PDF Viewer and the Dashboard are commercial; the production build requires it | Development shows the trial dialog over those two; the tests pass anyway |
 | `SECURITYSTATUS_PAGES_BASE_URL` | Where the data is read from | The published JSON |
 | `SECURITYSTATUS_DRAFTS_DIR` | Where the workbench keeps its drafts, an H2 file | `~/.security-status` |
@@ -205,17 +192,17 @@ The accounts are `team` / `team` and `guest` / `guest`, from the `demo` profile 
 ### Production
 
 ```bash
-OPENAI_API_KEY=... ./mvnw clean package -Pproduction
-OPENAI_API_KEY=... java -jar target/security-status-*.jar
+./mvnw clean package -Pproduction
+java -jar target/security-status-*.jar
 ```
 
-The key is needed at build time too, because it is what brings the model's library into the jar. Not production ready yet:
+Not production ready yet:
 
 - **The single sign on has never met the real server.** The `cas` profile is built and tested against a stubbed ticket validator only. What it still needs from the vaadin.com web team is P-21 in `specs/implementation/NEEDS-A-PERSON.md`: the service path, whether CAS releases `emailAddressVerified`, single log out, and the customer rule.
 - **Drafts live in an H2 file on the local disk.** More than one instance, or a container without a mounted volume, loses them; production needs a shared database.
 - **The versions are prereleases.** Vaadin 25.4.0-beta2 and Spring Boot 4.2.0-RC2, from the prerelease repository, and the Docker base images are not pinned by digest. P-22.
 
-A demonstration copy runs at https://v-herd.eu/security-status, rebuilt from the `manolo` branch on every push, with the `demo` profile, its accounts set through the environment, and the assistant on a live model. Its licence comes as the `proKey` build argument; a server licence key does not cover `vaadin-pdf-viewer` 25.4.0-beta1, and without a key it shows Vaadin's commercial banner. `DEVELOPMENT.md` has the build arguments it uses.
+A demonstration copy runs at https://v-herd.eu/security-status, rebuilt from the `manolo` branch on every push, with the `demo` profile, and its accounts set through the environment. Its licence comes as the `proKey` build argument; a server licence key does not cover `vaadin-pdf-viewer` 25.4.0-beta1, and without a key it shows Vaadin's commercial banner. `DEVELOPMENT.md` has the build arguments it uses.
 
 ## Hackathon
 

@@ -2,7 +2,7 @@ Align the screens named in `$ARGUMENTS` with the live prototype, unattended: com
 
 The prototype is the JavaScript application this one rebuilds, published at https://vaadin.github.io/cve-status/ (customer page) and https://vaadin.github.io/cve-status/findings/ (internal pages: `index.html`, `release.html`, `spring.html`, `workbench.html`). Both sit behind a client side gate. The two accounts are given to you in your instructions. They belong to a person: never write them into any file of this repository, any commit message, any issue draft, any review or any report.
 
-Everything in `.claude/commands/implement-epic.md` holds as well: never stop to ask, decisions and findings saved as they happen, findings through `specs/issues/README.md` and never posted, gates with the model key removed, stop only listening processes, real clicks in an isolated browser context, two commits, not pushed, no attribution line.
+Everything in `.claude/commands/implement-epic.md` holds as well: never stop to ask, decisions and findings saved as they happen, findings through `specs/issues/README.md` and never posted, stop only listening processes, real clicks in an isolated browser context, two commits, not pushed, no attribution line.
 
 ## The person's two choices
 
@@ -11,7 +11,7 @@ Everything in `.claude/commands/implement-epic.md` holds as well: never stop to 
 
 ## For each screen
 
-1. Same data on both sides. Start the app with `env -u OPENAI_API_KEY -u OPENAI_TOKEN VAADIN_LAUNCH_BROWSER=false ./mvnw` in the background: by default it reads the live published JSON, the same data the prototype reads. Ask both the same question: the same version, the same ids, the same report file, the same release.
+1. Same data on both sides. Start the app with `VAADIN_LAUNCH_BROWSER=false ./mvnw` in the background: by default it reads the live published JSON, the same data the prototype reads. Ask both the same question: the same version, the same ids, the same report file, the same release.
 2. Write the comparison before changing anything, in `specs/reviews/prototype/<screen>.md`: every element and every datum in the prototype's order, in a table with the columns Prototype, App and Action. An action is one of: move, add, transcribe wording, keep as app extra, data not published. Screenshots of both sides beside it, at 1920 by 1080, and at 390 wide for customer screens, named `prototype-<screen>.png` and `app-<screen>.png`.
 3. Implement with Vaadin components and Aura. Match the structure and the answers, not the pixels, as `specs/00-overview.md` says. The prototype's customer page is one centered column of about 912 pixels.
 4. Wording: where the prototype shows the same state, its words are transcribed into the bundle, which `specs/03-architecture.md` allows. Only words: hard rule 1 still forbids copying code, CSS or markup.
@@ -25,7 +25,7 @@ Everything in `.claude/commands/implement-epic.md` holds as well: never stop to 
 
 ## When the screens are done
 
-- Run both gates with the key removed, both green.
+- Run both gates, both green.
 - Tick the checkboxes only where true.
 - Bring `specs/implementation/NEXT.md` up to date.
 - Make two commits, not pushed:

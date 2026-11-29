@@ -12,8 +12,6 @@
     <properties>
         <java.version>21</java.version>
         <vaadin.version>25.4.0-beta2</vaadin.version>
-        <spring-ai.version>2.0.0</spring-ai.version>
-        <surefire.excludedGroups>live-ai</surefire.excludedGroups>
         <!-- A production build without a licence fails, unless a host with no key,
              such as v-herd, asks for Vaadin's banner instead. -->
         <production.commercialWithBanner>false</production.commercialWithBanner>
@@ -32,13 +30,6 @@
                 <groupId>com.vaadin</groupId>
                 <artifactId>vaadin-bom</artifactId>
                 <version>${vaadin.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.springframework.ai</groupId>
-                <artifactId>spring-ai-bom</artifactId>
-                <version>${spring-ai.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -90,13 +81,6 @@
             <artifactId>pdfbox</artifactId>
             <version>3.0.5</version>
         </dependency>
-        <!-- Spring AI's chat API, without any model: SpringAILLMProvider is
-             built from a ChatModel, so the code choosing the provider compiles
-             without the key. The model itself comes only with the ai profile. -->
-        <dependency>
-            <groupId>org.springframework.ai</groupId>
-            <artifactId>spring-ai-client-chat</artifactId>
-        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -126,16 +110,12 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-            <!-- Tests tagged live-ai call a real model and never run by default.
-                 Surefire's own property is excludedGroups, so the one above is
-                 handed to it here; -Dsurefire.excludedGroups= lifts it.
-                 Two forks cut the suite by a fifth; each fork boots its own Spring
+            <!-- Two forks cut the suite by a fifth; each fork boots its own Spring
                  context, so more forks than that make it slower, not faster. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <excludedGroups>${surefire.excludedGroups}</excludedGroups>
                     <forkCount>2</forkCount>
                     <reuseForks>true</reuseForks>
                 </configuration>
@@ -164,31 +144,6 @@
     </build>
     
     <profiles>
-        <!-- The real assistant. vaadin-ai-core-flow already ships
-             SpringAILLMProvider, so all this profile adds is the model behind
-             it. Without the profile there is no ChatModel on the classpath and
-             the mock is the only provider, which is what the default build and
-             every test run against.
-
-             Activated by the presence of the key rather than activeByDefault,
-             because Maven turns every activeByDefault profile off the moment
-             any other profile is named, so -Pit would silently take the
-             assistant away. -->
-        <profile>
-            <id>ai</id>
-            <activation>
-                <property>
-                    <name>env.OPENAI_API_KEY</name>
-                </property>
-            </activation>
-            <dependencies>
-                <dependency>
-                    <groupId>org.springframework.ai</groupId>
-                    <artifactId>spring-ai-starter-model-openai</artifactId>
-                </dependency>
-            </dependencies>
-        </profile>
-
         <!-- The browser tier. Starts the application, runs every *IT against a
              real browser, and stops it again: ./mvnw verify -Pit
              Surefire never sees these, because *IT does not match its default
@@ -230,7 +185,6 @@
                                         <argument>--server.port=${it.port}</argument>
                                         <argument>--securitystatus.pages.base-url=http://localhost:${it.pages.port}/cve-status/</argument>
                                         <argument>--securitystatus.drafts.dir=${project.build.directory}/it-drafts</argument>
-                                        <argument>--securitystatus.assistant.recorded=true</argument>
                                         <!-- The whole startup of the forked application printed into
                                              the test log. Maven waits on the port, not on a line, so
                                              nothing reads it; warnings still print. -->

@@ -173,41 +173,10 @@ async function team(page) {
   await say(page, 'Every route the package arrives by, and the version each line resolves');
   await beat(READ);
   await clickVisibly(page, page.locator('.workbench-fold-label', { hasText: /^Write a verdict$/ }));
-  await say(page, 'A security report is pasted in, as it arrives by mail');
   await beat(GLANCE);
-  await typeSlowly(page, page.locator('vaadin-text-area textarea').first(),
-    'GHSA-h46c-h94j-95f3: jackson-core: ReDoS through quadratic backtracking in number parsing.'
-    + ' Package: com.fasterxml.jackson.core:jackson-core (Maven). Patched: 2.21.7. Tracked as CVE-2026-89407.', 14);
-  await beat(GLANCE);
-  await say(page, 'The AI fills the fields it can support, and marks each one');
-  await clickVisibly(page, page.locator('vaadin-button:has-text("Fill the form")'));
-  await page.waitForSelector('[class*=marker]', { timeout: 60000 }).catch(() => {});
-  await beat(READ + 1500);
   await say(page, 'The YAML follows the typing, and nothing is saved until a person says so');
   await page.mouse.wheel(0, 500);
   await beat(READ + 800);
-
-  await goto(page, '/advisories', 'The whole catalogue, narrowed in plain words');
-  await beat(GLANCE);
-  await typeSlowly(page, page.locator('vaadin-text-area textarea').first(),
-    'show the critical ones still open on 24.9', 45);
-  await page.keyboard.press('Enter');
-  await page.waitForFunction(() => /\d+ of \d+ advisories/.test(document.body.innerText), null, { timeout: 60000 })
-    .catch(() => {});
-  await say(page, 'Eighteen of five hundred and thirty five, worst first, and a way back');
-  await beat(READ + 1200);
-
-  await goto(page, '/findings', 'The assistant answers from the measurements, never from itself');
-  await clickVisibly(page, page.locator('vaadin-button.assistant-toggle'));
-  await beat(GLANCE);
-  await typeSlowly(page, page.locator('.assistant-panel vaadin-message-input textarea'), 'Is 24.9.21 safe?', 60);
-  await page.keyboard.press('Enter');
-  await say(page, 'It names the file it read and the date it was scanned');
-  await page.waitForFunction(() => {
-    const items = document.querySelectorAll('.assistant-panel vaadin-message');
-    return items.length >= 2 && !items[items.length - 1].textContent.includes('Typing');
-  }, null, { timeout: 90000 }).catch(() => {});
-  await beat(READ + 1800);
 
   await goto(page, '/diagnostics', 'And the board that counted this very walk, live');
   await beat(READ + 1800);

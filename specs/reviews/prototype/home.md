@@ -1,6 +1,6 @@
 # Prototype comparison: the customer shell, the home page and the lookup
 
-Compared on 2026-11-22, both sides reading the same published data, `generated_at` of that day: the prototype at https://vaadin.github.io/cve-status/ signed in through its client side gate with the customer account the person gave, and this application in development mode on live data, without the model key. Both at 1920 by 1080 and at 390 by 844. Screenshots: `prototype-home.png` and `prototype-home-390.png` for the prototype, `app-home-before.png` and `app-home-390-before.png` for the application before this change, `app-home.png` and `app-home-390.png` after it, and `app-version.png` for an answer page under the new shell.
+Compared on 2026-11-22, both sides reading the same published data, `generated_at` of that day: the prototype at https://vaadin.github.io/cve-status/ signed in through its client side gate with the customer account the person gave, and this application in development mode on live data. Both at 1920 by 1080 and at 390 by 844. Screenshots: `prototype-home.png` and `prototype-home-390.png` for the prototype, `app-home-before.png` and `app-home-390-before.png` for the application before this change, `app-home.png` and `app-home-390.png` after it, and `app-version.png` for an answer page under the new shell.
 
 The comparison was written before anything was changed. The Action column is one of: move, add, transcribe wording, keep as app extra, data not published. A row whose two sides already agree says so in its Action.
 

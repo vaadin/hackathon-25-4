@@ -1,4 +1,4 @@
-/* The team's shell: the internal layout, its left panel and assistant, and the team's navigation beside the customer pages. */
+/* The team's shell: the internal layout, its left panel, and the team's navigation beside the customer pages. */
 .internal-shell .app-bar {
     flex: 1 1 24rem;
     flex-wrap: wrap;
@@ -23,13 +23,11 @@ vaadin-app-layout.internal-shell:not([overlay])::part(drawer) {
     flex: 1 1 12rem;
 }
 
-.lookup-mount:empty,
-.assistant-mount:empty {
+.lookup-mount:empty {
     display: none;
 }
 
-/* The internal shell, D-237: the H1 in the bar after the toggle, the route and the assistant
-   side by side under it. */
+/* The internal shell, D-237: the H1 in the bar after the toggle, the route under it. */
 .internal-shell > [slot="navbar"].view-heading,
 .internal-shell .view-heading {
     font-size: 1.125rem;
@@ -83,41 +81,6 @@ vaadin-app-layout.internal-shell:not([overlay])::part(drawer) {
 .internal-route {
     flex: 1 1 0;
     min-width: 0;
-}
-
-.assistant-aside {
-    flex: 0 0 22rem;
-    box-sizing: border-box;
-    border-inline-start: 1px solid var(--vaadin-border-color-secondary);
-    display: flex;
-    flex-direction: column;
-    background: var(--vaadin-background-color);
-    /* As tall as the window under the bar, so the composer stays at the foot while the page scrolls. */
-    position: sticky;
-    top: 0;
-    height: 100cqh;
-}
-
-/* The layout's content area is what scrolls; as a container it lends the assistant its height. */
-vaadin-app-layout.internal-shell::part(content) {
-    container-type: size;
-}
-
-/* On a phone there is no room beside the page: the assistant covers it whole until closed. */
-@media (max-width: 800px) {
-    .assistant-aside {
-        position: fixed;
-        inset: 0;
-        height: auto;
-        z-index: 10;
-        border: none;
-        overflow-y: auto;
-    }
-}
-
-.assistant-close {
-    align-self: flex-end;
-    margin: 0.25rem 0.5rem 0;
 }
 
 /* A team member on the customer pages: the team's navigation beside the customer column, D-253.

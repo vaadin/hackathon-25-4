@@ -2,7 +2,7 @@
 
 **Goal:** the queue ranked by what one verdict closes, and a form whose output is the YAML the pipeline takes.
 **Feature spec:** `specs/features/10-workbench.md`
-**Dependencies:** epics 02 and 08. The AI fill of this screen is epic 11's US-11.5, so this epic is complete without any provider plumbing.
+**Dependencies:** epics 02 and 08.
 
 ---
 

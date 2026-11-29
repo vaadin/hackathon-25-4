@@ -4,7 +4,7 @@
 
 ### At run time
 
-The browser talks only to the server. Every value a page shows was read from the JSON that vaadin/cve-status publishes on GitHub Pages, through one client and one cache. The server writes in one place, the verdict drafts of the workbench, and talks to a model only when it was given a key.
+The browser talks only to the server. Every value a page shows was read from the JSON that vaadin/cve-status publishes on GitHub Pages, through one client and one cache. The server writes in one place, the verdict drafts of the workbench.
 
 ```mermaid
 flowchart TB
@@ -14,7 +14,7 @@ flowchart TB
         sec["security<br/>Spring Security, CSP<br/>demo or cas profile"]
         subgraph shells["ui"]
             cust["ui/customer<br/>CustomerLayout<br/>home, version, CVE, scan,<br/>advisories, cases"]
-            team["ui/team<br/>InternalLayout<br/>findings, release, Spring Boot,<br/>verdicts, assistant, diagnostics"]
+            team["ui/team<br/>InternalLayout<br/>findings, release, Spring Boot,<br/>verdicts, diagnostics"]
         end
         rules["customer, team/*<br/>rules, no components"]
         svc["data<br/>SecurityDataService"]
@@ -22,11 +22,9 @@ flowchart TB
         client["PagesClient<br/>RestClient"]
         signal(["DataRefreshSignal<br/>newest generated_at"])
         drafts[("H2 file<br/>verdict drafts")]
-        catalogue[("H2 in memory<br/>AdvisoryCatalogue")]
     end
 
     pages[("GitHub Pages<br/>vaadin.github.io/cve-status<br/>cases/*.json, data/*.json, exports")]
-    llm["OpenAI through Spring AI<br/>only with a key"]
 
     browser <--> sec --> shells
     cust --> rules
@@ -35,14 +33,11 @@ flowchart TB
     svc --> cache --> client -->|"every 15 minutes, 304 when unchanged"| pages
     svc -.-> signal -.->|"bound by views"| shells
     rules -->|"team/workbench"| drafts
-    rules -->|"team/assistant"| llm
-    rules -->|"Grid AI SQL, read only"| catalogue
-    svc -->|"cases/index.json"| catalogue
 ```
 
 ### Who may import whom
 
-Arrows point at what is imported. Nothing points into `team` or `ui/team`, so deleting them, D-254, leaves a customer application that compiles; `TeamIsRemovableTest` checks it over `src/main` and `src/test`. The customer shell finds the team through two interfaces in `ui/common`, `TeamEntrance` and `AiSurfaces`, which `ui/team` implements.
+Arrows point at what is imported. Nothing points into `team` or `ui/team`, so deleting them, D-254, leaves a customer application that compiles; `TeamIsRemovableTest` checks it over `src/main` and `src/test`. The customer shell finds the team through one interface in `ui/common`, `TeamEntrance`, which `ui/team` implements.
 
 ```mermaid
 flowchart TB
@@ -55,7 +50,7 @@ flowchart TB
     teamrules --> data["data"]
     custrules --> data
     uicommon --> data
-    uiteam -. "implements TeamEntrance, AiSurfaces" .-> uicommon
+    uiteam -. "implements TeamEntrance" .-> uicommon
     security["security"] -->|"LoginView"| uicommon
     uicust -->|"Roles"| security
     uiteam -->|"Roles"| security
@@ -74,12 +69,12 @@ Three rules hold the picture together. The packages outside `ui` hold no compone
 | `data` | `PagesClient`, `PagesCache`, `SecurityDataService`, `DataRefreshSignal`, `DataConfiguration`, `VersionNumber`, `Severity`, `ExportKind`, `ExportFile`, and the read models in `data/model` |
 | `security` | `SecurityConfig`, `CasSecurity`, `ProfileGuard`, `TeamRule`, `SignInFailures`, `Roles`, `SessionExpiredNotice`, and the CSP: `CspPolicy`, `CspOnBootstrapPage`, `CspReportController`, `CspViolations` |
 | `customer` | The customer's rules, no components: `LookupState`, `ScanState`, `LookupInput`, `VersionRules`, `CveRules`, `AdvisoryRules`, `CaseRules`, `VerdictFor`, `ReportParser`, `ReportFormat`, `ScannerReport`, `Triage`, `TriageFiles` |
-| `team/explorer`, `team/workbench`, `team/assistant`, `team/diagnostics` | The team's rules, no components: the explorer, release and Spring Boot rules; the verdict queue rules, the drafts and their repository, the YAML export; the AI providers, prompts and tools; the event bus listeners and counters |
-| `ui/common` | What both UIs draw: `AppBar`, `LoginView`, `ThemeSwitch`, `ThemeMemory`, `ViewHeading`, `HelpDialog`, `Downloads`, `DataOutageNotice`, `AdvisoryIds`, `Parts` (the small builders every view shares), `TranslatedPageTitleGenerator`, the extension points `TeamEntrance` and `AiSurfaces`, `DrawerContent` (what a route gives the internal shell's left panel, D-282), and `nav` with `Address` and `QueryFlag` |
+| `team/explorer`, `team/workbench`, `team/diagnostics` | The team's rules, no components: the explorer, release and Spring Boot rules; the verdict queue rules, the drafts and their repository, the YAML export; the event bus listeners and counters |
+| `ui/common` | What both UIs draw: `AppBar`, `LoginView`, `ThemeSwitch`, `ThemeMemory`, `ViewHeading`, `HelpDialog`, `Downloads`, `DataOutageNotice`, `AdvisoryIds`, `Parts` (the small builders every view shares), `TranslatedPageTitleGenerator`, the extension point `TeamEntrance`, `DrawerContent` (what a route gives the internal shell's left panel, D-282), and `nav` with `Address` and `QueryFlag` |
 | `ui/customer` | `CustomerLayout`, the customer views (home, version, CVE, scan, advisories, cases), `Lookup` with `LookupFactory` and `LookupProvider`, `FindingCard`, `AnswerParts` (the parts every answer is built from), `Mark`, `VersionAddress`, `PdfPreview`, `NotFoundView` |
-| `ui/team` | `InternalLayout`, `TeamNavigation`, `TeamRoutes`, `TeamEntranceProvider`, and per area: `explorer` (the explorer, release and Spring Boot views, with `SeriesParts`, `FindingList`, `FindingDetail`, `ProductSelection`, `ReleaseFiles`), `workbench`, `assistant`, `diagnostics` |
+| `ui/team` | `InternalLayout`, `TeamNavigation`, `TeamRoutes`, `TeamEntranceProvider`, and per area: `explorer` (the explorer, release and Spring Boot views, with `SeriesParts`, `FindingList`, `FindingDetail`, `ProductSelection`, `ReleaseFiles`), `workbench`, `diagnostics` |
 
-Two UIs, D-254. The customer UI is `customer` plus `ui/customer`; the team UI is `team` plus `ui/team`, and it reads the customer views as one more page of its own. Every component, view and layout lives under `ui`; the packages outside it hold no components. Nothing outside `team` and `ui/team` imports them: the customer shell finds the team through the `TeamEntrance` interface in `ui/common`, which `ui/team` implements as a Spring bean, the team registers its own aliases of customer views (`findings/advisories`, `findings/cve`) in `TeamRoutes`, and the AI surfaces are reached through `AiSurfaces`. The team's CSS sits in `styles/team/`. To ship the customer UI alone, delete `team/`, `ui/team/`, `styles/team/` with its imports in `styles.css`, the team's tests, and its specifications, features and epics 08 to 12 and the rows of `01-foundation.md` and of US-1.2 in its epic that `ShellSecurityBrowserlessTest` verifies; `TeamIsRemovableTest` fails the build when a source or a test outside `team` and `ui/team` names a team class, when a route, `Composite` or `AppLayout` lives outside `ui`, or when a stylesheet outside `styles/team` styles a team class prefix (`internal-`, `customer-team`, `assistant-`, `explorer-`, `workbench-`, `diagnostics-`). Every package that holds classes, except the root, has a `package-info.java` marked JSpecify `@NullMarked`.
+Two UIs, D-254. The customer UI is `customer` plus `ui/customer`; the team UI is `team` plus `ui/team`, and it reads the customer views as one more page of its own. Every component, view and layout lives under `ui`; the packages outside it hold no components. Nothing outside `team` and `ui/team` imports them: the customer shell finds the team through the `TeamEntrance` interface in `ui/common`, which `ui/team` implements as a Spring bean, and the team registers its own aliases of customer views (`findings/advisories`, `findings/cve`) in `TeamRoutes`. The team's CSS sits in `styles/team/`. To ship the customer UI alone, delete `team/`, `ui/team/`, `styles/team/` with its imports in `styles.css`, the team's tests, and its specifications, features and epics 08 to 10 and 12 and the rows of `01-foundation.md` and of US-1.2 in its epic that `ShellSecurityBrowserlessTest` verifies; `TeamIsRemovableTest` fails the build when a source or a test outside `team` and `ui/team` names a team class, when a route, `Composite` or `AppLayout` lives outside `ui`, or when a stylesheet outside `styles/team` styles a team class prefix (`internal-`, `customer-team`, `explorer-`, `workbench-`, `diagnostics-`). Every package that holds classes, except the root, has a `package-info.java` marked JSpecify `@NullMarked`.
 
 ## Views and routing
 
@@ -102,7 +97,7 @@ Flow views, Java only. The route tree mirrors the questions, not the implementat
 | `/findings/cve/{ids}` and `/findings/cve/{ids}/{version}` | CveView inside the internal shell, registered by `TeamRoutes`, D-246 | `SECURITY` |
 | `/diagnostics` | DiagnosticsView | `SECURITY` |
 
-Three frames. The customer routes are drawn in `CustomerLayout`, the automatic `@Layout`: the app bar, then one centered column opening every page with the H1, the purpose and the lookup above the route's content, the prototype's distribution, D-164, D-169. `@RouteParent(HomeView)` on each customer view gives the breadcrumb trail its hierarchy only, never the rendering. Signed in with the team role, the customer column has the team's side navigation beside it, hidden below 800 pixels, D-253. The internal routes are drawn in `InternalLayout`, an App Layout. Its left panel holds, from the top, the brand with the app icon, the team's side navigation (Findings with Spring Boot under it, Customer view, Verdicts, Advisories, Diagnostics, D-245, D-252), and under them, as a card, what the route gives through `DrawerContent`: the filter and products of the explorer and of the release page, D-216, D-251. Its bar holds the drawer toggle, the page's H1, the trail, the measured chip, the scheme button, the Assistant button and Sign out. Its right side holds the assistant panel, shut on arrival, D-203, D-237. The sign in page is drawn in neither, D-276. The customer and internal shells are two because the two halves are two whole answers, rule 6.10.2 of the source spec: neither links into the middle of the other.
+Three frames. The customer routes are drawn in `CustomerLayout`, the automatic `@Layout`: the app bar, then one centered column opening every page with the H1, the purpose and the lookup above the route's content, the prototype's distribution, D-164, D-169. `@RouteParent(HomeView)` on each customer view gives the breadcrumb trail its hierarchy only, never the rendering. Signed in with the team role, the customer column has the team's side navigation beside it, hidden below 800 pixels, D-253. The internal routes are drawn in `InternalLayout`, an App Layout. Its left panel holds, from the top, the brand with the app icon, the team's side navigation (Findings with Spring Boot under it, Customer view, Verdicts, Advisories, Diagnostics, D-245, D-252), and under them, as a card, what the route gives through `DrawerContent`: the filter and products of the explorer and of the release page, D-216, D-251. Its bar holds the drawer toggle, the page's H1, the trail, the measured chip, the scheme button and Sign out, D-203, D-237. The sign in page is drawn in neither, D-276. The customer and internal shells are two because the two halves are two whole answers, rule 6.10.2 of the source spec: neither links into the middle of the other.
 
 ### Query flags
 

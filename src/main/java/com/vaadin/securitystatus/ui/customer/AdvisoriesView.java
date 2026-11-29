@@ -8,10 +8,8 @@ import static com.vaadin.securitystatus.ui.common.Parts.panelSection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.ObjectProvider;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
@@ -19,7 +17,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.badge.BadgeVariant;
 import com.vaadin.flow.component.clipboard.Clipboard;
-import com.vaadin.flow.component.dependency.Uses;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
@@ -33,7 +30,6 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.vaadin.flow.component.messages.MessageInput;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
@@ -43,7 +39,6 @@ import com.vaadin.flow.router.RouteParent;
 import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
-import com.vaadin.flow.spring.security.AuthenticationContext;
 import com.vaadin.securitystatus.customer.AdvisoryRules;
 import com.vaadin.securitystatus.customer.CveRules;
 import com.vaadin.securitystatus.customer.LookupInput;
@@ -53,8 +48,6 @@ import com.vaadin.securitystatus.data.DataUnreachableException;
 import com.vaadin.securitystatus.data.SecurityDataService;
 import com.vaadin.securitystatus.data.model.CasesIndex.AdvisoryCatalogEntry;
 import com.vaadin.securitystatus.data.model.CasesIndex;
-import com.vaadin.securitystatus.security.Roles;
-import com.vaadin.securitystatus.ui.common.AiSurfaces;
 import com.vaadin.securitystatus.ui.common.DataOutageNotice;
 import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.common.nav.Address;
@@ -72,8 +65,6 @@ import jakarta.annotation.security.PermitAll;
 @RouteParent(HomeView.class)
 @PageTitle("advisories.title")
 @PermitAll
-// The ask arrives through a bean, which the production bundle's scanner does not follow, D-149.
-@Uses(MessageInput.class)
 public final class AdvisoriesView extends Composite<Div> implements BeforeEnterObserver, DrawerContent {
 
     /** What the list is drawn from: the index, or nothing when it could not be read. */
@@ -84,21 +75,16 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final LookupState lookup;
     private final ValueSignal<String> path = new ValueSignal<>("advisories");
     private final ValueSignal<Optional<String>> verdict = new ValueSignal<>(Optional.empty());
-    /** The advisories a plain language ask narrowed the list to, or empty for no ask. */
-    private final ValueSignal<Optional<Set<String>>> narrowed = new ValueSignal<>(Optional.empty());
     private final Grid<AdvisoryCatalogEntry> grid = new Grid<>();
     private final GridContextMenu<AdvisoryCatalogEntry> menu = new GridContextMenu<>(grid);
     private final Nav pills = new Nav();
     private final Paragraph total = new Paragraph();
     private final Span aside = new Span();
     private final Div outage = new Div();
-    /** The plain language ask, for the team only. */
-    private @Nullable Component ask;
     /** The index's customer words for the verdicts, as last drawn. */
     private Map<String, String> labels = Map.of();
 
-    public AdvisoriesView(SecurityDataService data, DataRefreshSignal refresh, LookupState lookup,
-            AuthenticationContext authentication, ObjectProvider<AiSurfaces> ai) {
+    public AdvisoriesView(SecurityDataService data, DataRefreshSignal refresh, LookupState lookup) {
         this.data = data;
         this.lookup = lookup;
         addClassName("advisories-view");
@@ -112,13 +98,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // trail's leaf and the document's title, D-191.
         var heading = AnswerParts.heading(new H2(getTranslation("advisories.heading")), aside);
         var tip = css(new Paragraph(getTranslation("advisories.tip")), "section-tip");
-        getContent().add(heading, tip, outage, pills);
-        // The ask exists only for the team, and the security context is asked
-        // once, here: an anonymous reader gets no box and so no model call, D-141.
-        if (authentication.hasRole(Roles.SECURITY)) {
-            ai.ifAvailable(surfaces -> getContent().add(ask = surfaces.advisoryAsk(narrowed::set)));
-        }
-        getContent().add(total, grid);
+        getContent().add(heading, tip, outage, pills, total, grid);
 
         var generatedAt = refresh.generatedAt();
         Signal<Loaded> loaded = Signal.computed(() -> {
@@ -127,25 +107,21 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         });
         Signal.effect(this, () -> {
             path.get();
-            draw(loaded.get(), verdict.get(), narrowed.get());
+            draw(loaded.get(), verdict.get());
         });
     }
 
     /**
-     * The verdict pills and the ask, moved out of the page into the internal
-     * shell's left panel, D-282. The customer shell never asks, so there they
-     * stay above the list.
+     * The verdict pills, moved out of the page into the internal shell's left
+     * panel, D-282. The customer shell never asks, so there they stay above the
+     * list.
      */
     @Override
     public Component drawerContent() {
-        var panel = css(new Div(panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
-        if (ask != null) {
-            panel.add(panelSection(getTranslation("advisories.panel.ask"), ask));
-        }
-        return panel;
+        return css(new Div(panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
     }
 
-    /** The grid of the list, for the tests that read its rows; the assistant drives a grid of its own. */
+    /** The grid of the list, for the tests that read its rows. */
     public Grid<AdvisoryCatalogEntry> grid() {
         return grid;
     }
@@ -164,11 +140,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // followed there keeps the same layout, which is not asked for the panel again, D-282.
         if (!event.getLocation().getPath().startsWith("findings/")
                 && pills.getParent().filter(getContent()::equals).isEmpty()) {
-            int at = getContent().indexOf(total);
-            getContent().addComponentAtIndex(at, pills);
-            if (ask != null) {
-                getContent().addComponentAtIndex(at + 1, ask);
-            }
+            getContent().addComponentAtIndex(getContent().indexOf(total), pills);
         }
         verdict.set(AdvisoryRules.verdict(Address.first(event.getLocation().getQueryParameters(),
                 QueryFlag.VERDICT)));
@@ -185,7 +157,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
     // Drawing
 
-    private void draw(Loaded loaded, Optional<String> asked, Optional<Set<String>> ask) {
+    private void draw(Loaded loaded, Optional<String> asked) {
         outage.removeAll();
         pills.removeAll();
         boolean reachable = loaded.index().isPresent();
@@ -203,8 +175,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         Map<String, Integer> counts = AdvisoryRules.counts(all);
         // A verdict no advisory carries has no pill, so it cannot narrow the list either.
         Optional<String> shown = asked.filter(counts::containsKey);
-        List<AdvisoryCatalogEntry> rows = ask.map(ids -> AdvisoryRules.filtered(all, shown).stream()
-                .filter(row -> ids.contains(row.cve())).toList()).orElseGet(() -> AdvisoryRules.filtered(all, shown));
+        List<AdvisoryCatalogEntry> rows = AdvisoryRules.filtered(all, shown);
 
         aside.setText(getTranslation("advisories.aside", all.size()));
         pills.add(pill(getTranslation("advisories.pill.all"), all.size(), Optional.empty(), shown.isEmpty()));
@@ -212,9 +183,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
                 shown.filter(word::equals).isPresent())));
 
         // Rule 6.3.11: the total, and under a filter the shown count against it.
-        total.setText(ask.isPresent() ? getTranslation("advisories.narrowed", rows.size(), all.size())
-                : shown.isEmpty() ? getTranslation("advisories.total", all.size())
-                        : getTranslation("advisories.shown", rows.size(), all.size(), verdictWords(index, shown.get())));
+        total.setText(shown.isEmpty() ? getTranslation("advisories.total", all.size())
+                : getTranslation("advisories.shown", rows.size(), all.size(), verdictWords(index, shown.get())));
 
         labels = index.labels();
         grid.setItems(query -> rows.stream().skip(query.getOffset()).limit(query.getLimit()), query -> rows.size());

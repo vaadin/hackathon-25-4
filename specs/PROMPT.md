@@ -18,7 +18,7 @@ Four things I care about, in this order.
 
 **Specifications first.** Everything needed to implement it: the domain, the data source, the architecture, security, theming, testing, tooling. Every feature with its acceptance criteria and its test cases in plain language, and every epic broken into stories. Enough that an agent can finish the application from them without asking me what I meant.
 
-**Maximum use of what is new.** As much of 25.4 (beta2) and 25.3 as the application honestly needs: the AI family, signals, the typed JavaScript API, the Download API, the PDF viewer, navigation events, CSP, Switch, Markdown, the Table family. If a feature has no place here, leave it out and say so.
+**Maximum use of what is new.** As much of 25.4 (beta2) and 25.3 as the application honestly needs: signals, the typed JavaScript API, the Download API, the PDF viewer, navigation events, CSP, Switch, Markdown, the Table family. If a feature has no place here, leave it out and say so.
 
 **The data comes from cve-status.** The rendered JSON the current UIs read is already public and ungated on GitHub Pages; the server fetches it there with a cache. No token, no snapshot, no offline mode. If the app needs something the JSON does not carry, the fix is an additive export in the cve-status pipeline, recorded first as a need.
 
@@ -29,7 +29,6 @@ Four things I care about, in this order.
 - use signals where possible with as much as possible of API on it
 - use all new features in 25.3 and especially 25.4 (beta2)
 - we have a license, use commercial components when possible
-- we have an LLM key, use AI in the views where it is needed
 - scaffold the project from the start.vaadin.com spec driven starter (Claude Code flavor) and judge that starter as part of the feedback
 - implementation will be performed in one unattended session per epic, after specs are written and validated
 - there would be a second interactive session for polishing the UI and behavior with 2 steps

@@ -36,10 +36,6 @@ import com.vaadin.securitystatus.team.workbench.VerdictYaml;
  * {@link VerdictDraft} bound by a {@link BeanValidationBinder} that checks the
  * {@link Draft} group as the person types and the {@link Ready} group only
  * when asked to export.
- *
- * <p>
- * A plain component with its layout and binder reachable, so the form AI
- * controller of epic 11 can attach to it without this class knowing.
  */
 public final class VerdictForm extends Composite<FormLayout> {
 
@@ -100,7 +96,7 @@ public final class VerdictForm extends Composite<FormLayout> {
         binder.setBean(new VerdictDraft());
     }
 
-    /** The layout, for whatever attaches to the form later. */
+    /** The layout of the fields. */
     public FormLayout layout() {
         return getContent();
     }
@@ -145,14 +141,6 @@ public final class VerdictForm extends Composite<FormLayout> {
             }
         }
         return ordered;
-    }
-
-    /**
-     * The fields only a person fills: the verdict's id, who assessed it and
-     * what it supersedes. The form AI controller never sees them.
-     */
-    public List<HasValue<?, ?>> personOnly() {
-        return List.of(verdictId, assessedBy, supersedes);
     }
 
     /** Every field by its property name, in the form's order. */

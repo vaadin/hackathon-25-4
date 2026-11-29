@@ -11,11 +11,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -29,10 +27,8 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.dashboard.Dashboard;
 import com.vaadin.flow.component.dashboard.DashboardWidget;
-import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.Paragraph;
-import com.vaadin.flow.component.html.Pre;
 import com.vaadin.flow.component.html.Section;
 import com.vaadin.flow.component.html.Table;
 import com.vaadin.flow.component.html.TableRow;
@@ -49,7 +45,6 @@ import com.vaadin.flow.signals.local.ValueSignal;
 import com.vaadin.securitystatus.data.DataRefreshSignal;
 import com.vaadin.securitystatus.security.CspViolations;
 import com.vaadin.securitystatus.security.Roles;
-import com.vaadin.securitystatus.team.assistant.AssistantTail;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.HandlerCount;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.Minute;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.Navigations;
@@ -64,8 +59,8 @@ import jakarta.annotation.security.RolesAllowed;
 /**
  * What the application has been doing since it started, read live: the
  * navigations per route and outcome, the request timings, the sessions open
- * now, the policy violations browsers reported and the assistant's exchanges,
- * and the reader's own browser as the extended client details describe it.
+ * now, the policy violations browsers reported, and the
+ * reader's own browser as the extended client details describe it.
  * Every panel is bound to a shared signal, so another session's navigation
  * moves the numbers here without a reload. There is no refresh button.
  */
@@ -80,7 +75,6 @@ public final class DiagnosticsView extends Composite<Div> {
 
     /** How many entries of each tail are shown, newest first. */
     static final int CSP_SHOWN = 20;
-    static final int ASSISTANT_SHOWN = 50;
 
     private static final DateTimeFormatter AT = new DateTimeFormatterBuilder()
             .append(DateTimeFormatter.ISO_LOCAL_DATE).appendLiteral(' ').appendPattern("HH:mm:ss").toFormatter()
@@ -94,7 +88,7 @@ public final class DiagnosticsView extends Composite<Div> {
     enum Card {
         NAVIGATIONS("diagnostics.navigations.title", 2), REQUESTS("diagnostics.requests.title", 2),
         SESSIONS("diagnostics.sessions.title", 1), CLIENT("diagnostics.client.title", 1),
-        POLICY("diagnostics.csp.name", 2), ASSISTANT("diagnostics.assistant.title", 2);
+        POLICY("diagnostics.csp.name", 2);
 
         static final List<Placed> DEFAULT = Arrays.stream(values()).map(card -> new Placed(card, card.colspan, 1))
                 .toList();
@@ -154,12 +148,9 @@ public final class DiagnosticsView extends Composite<Div> {
     private final ValueSignal<Boolean> editing = new ValueSignal<>(false);
     private final ValueSignal<List<Card>> absent = new ValueSignal<>(List.of());
     private final ValueSignal<@Nullable ExtendedClientDetails> client = new ValueSignal<>(null);
-    /** The prompts whose request is open in the assistant card. */
-    private final Set<Long> openedPrompts = new HashSet<>();
     private final ValueSignal<int[]> viewport = new ValueSignal<>(new int[0]);
 
-    public DiagnosticsView(DiagnosticsCounters counters, CspViolations violations, AssistantTail tail,
-            DataRefreshSignal refresh) {
+    public DiagnosticsView(DiagnosticsCounters counters, CspViolations violations, DataRefreshSignal refresh) {
         addClassName("diagnostics-view");
 
         var since = css(new Paragraph(), "diagnostics-since");
@@ -176,7 +167,6 @@ public final class DiagnosticsView extends Composite<Div> {
         builders.put(Card.SESSIONS, widget -> sessionsPanel(counters.sessions(), refresh.generatedAt()));
         builders.put(Card.CLIENT, widget -> clientPanel());
         builders.put(Card.POLICY, widget -> policyPanel(violations, widget));
-        builders.put(Card.ASSISTANT, widget -> assistantPanel(tail));
 
         board.addClassName("diagnostics-board");
         board.setMinimumColumnWidth("28rem");
@@ -421,74 +411,6 @@ public final class DiagnosticsView extends Composite<Div> {
             section.add(table);
         });
         return section;
-    }
-
-    private Section assistantPanel(AssistantTail tail) {
-        Section section = panel("assistant");
-        var newest = tail.newestSignal();
-        Signal.effect(section, () -> {
-            newest.get();
-            section.removeAll();
-            List<AssistantTail.Entry> entries = tail.entries().reversed();
-            if (entries.isEmpty()) {
-                section.add(note("diagnostics.assistant.none"));
-                return;
-            }
-            var table = new Table();
-            table.addHeaderRow(getTranslation("diagnostics.assistant.number"), getTranslation("diagnostics.tail.at"),
-                    getTranslation("diagnostics.assistant.surface"), getTranslation("diagnostics.assistant.user"),
-                    getTranslation("diagnostics.assistant.kind"), getTranslation("diagnostics.assistant.text"));
-            for (AssistantTail.Entry entry : entries.subList(0, Math.min(ASSISTANT_SHOWN, entries.size()))) {
-                TableRow row = table.addRow();
-                row.getElement().setAttribute("data-kind", entry.kind().name().toLowerCase(Locale.ROOT));
-                row.addDataCell(String.valueOf(entry.number()));
-                row.addDataCell(AT.format(entry.at()));
-                row.addDataCell(getTranslation("diagnostics.assistant.surface." + entry.surface()));
-                row.addDataCell(entry.user());
-                row.addDataCell(getTranslation("diagnostics.assistant.kind."
-                        + entry.kind().name().toLowerCase(Locale.ROOT)));
-                AssistantTail.Sent sent = entry.sent();
-                if (sent == null) {
-                    row.addDataCell(entry.text()).addClassName("diagnostics-text");
-                } else {
-                    row.addDataCell(sentFold(entry.number(), entry.text(), sent)).addClassName("diagnostics-text");
-                }
-            }
-            section.add(table);
-        });
-        return section;
-    }
-
-    /**
-     * A prompt as it was typed, opening on what went to the model: the system
-     * prompt, the turn's context, the tools, the message and the attachments,
-     * each only when the request carried it, D-283. Which ones are open
-     * survives the redraw a new entry causes.
-     */
-    private Details sentFold(long number, String typed, AssistantTail.Sent sent) {
-        var body = css(new Div(), "diagnostics-sent");
-        sentPart(body, "diagnostics.assistant.sent.system", sent.system());
-        sentPart(body, "diagnostics.assistant.sent.context", sent.context());
-        sentPart(body, "diagnostics.assistant.sent.tools", String.join(", ", sent.tools()));
-        sentPart(body, "diagnostics.assistant.sent.message", sent.message());
-        sentPart(body, "diagnostics.assistant.sent.attachments", String.join("\n", sent.attachments()));
-        var fold = css(new Details(typed, body), "diagnostics-sent-fold");
-        fold.setOpened(openedPrompts.contains(number));
-        fold.addOpenedChangeListener(change -> {
-            if (change.isOpened()) {
-                openedPrompts.add(number);
-            } else {
-                openedPrompts.remove(number);
-            }
-        });
-        return fold;
-    }
-
-    private void sentPart(Div body, String key, String text) {
-        if (!text.isBlank()) {
-            body.add(css(new Paragraph(getTranslation(key)), "diagnostics-sent-label"),
-                    css(new Pre(text), "diagnostics-sent-text"));
-        }
     }
 
     private Section clientPanel() {

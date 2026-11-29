@@ -20,27 +20,22 @@ import com.vaadin.browserless.BrowserlessUIContext;
 import com.vaadin.browserless.SecuredBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessApplicationContext;
 import com.vaadin.browserless.SpringBrowserlessTest;
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dashboard.Dashboard;
 import com.vaadin.flow.component.dashboard.DashboardWidget;
-import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Section;
 import com.vaadin.flow.component.html.TableRow;
 import com.vaadin.flow.component.menubar.MenuBar;
-import com.vaadin.flow.component.messages.MessageInput;
 import com.vaadin.flow.router.AccessDeniedException;
 import com.vaadin.flow.router.NavigationEndedEvent;
 import com.vaadin.flow.router.NotFoundException;
 import com.vaadin.securitystatus.Application;
 import com.vaadin.securitystatus.security.CspViolations;
 import com.vaadin.securitystatus.security.Roles;
-import com.vaadin.securitystatus.team.assistant.AssistantTail;
-import com.vaadin.securitystatus.team.assistant.Prompts;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.Navigations;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.RouteCount;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters;
@@ -51,9 +46,9 @@ import com.vaadin.securitystatus.ui.customer.NotFoundView;
 import com.vaadin.securitystatus.ui.team.explorer.SpringView;
 
 /**
- * DIA-01 to DIA-03: the navigations counted per route and outcome from the
- * 25.4 navigation events, the numbers of one session moved by another without
- * a reload, and the assistant's exchange in the tail.
+ * DIA-01 and DIA-02: the navigations counted per route and outcome from the
+ * 25.4 navigation events, and the numbers of one session moved by another
+ * without a reload.
  *
  * <p>
  * The counters belong to the application and the Spring context is shared by
@@ -66,9 +61,6 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
 
     @Autowired
     DiagnosticsCounters counters;
-
-    @Autowired
-    AssistantTail tail;
 
     @Autowired
     CspViolations violations;
@@ -155,8 +147,7 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
                 .endsWith("a restart sets every number back to zero.");
         assertThat($(DashboardWidget.class).all()).extracting(DashboardWidget::getTitle).containsExactly("Navigations",
                 "Requests", "Sessions", "Your browser", "Policy violations, "
-                        + violations.received().peek() + " reported since the start",
-                "Assistant exchanges");
+                        + violations.received().peek() + " reported since the start");
     }
 
     @Test
@@ -210,47 +201,6 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
             assertThat(facts).containsExactly("zone", "browserTime", "pixelRatio", "viewport", "screen",
                     "colorScheme", "touch");
         }
-    }
-
-    // DIA-03
-
-    @Test
-    void the_assistant_used_once_is_in_the_tail_prompt_tool_call_and_answer() {
-        navigate(DiagnosticsView.class);
-        long started = tail.newest();
-        // The panel is on the right of the internal shell, shut until the Assistant button opens it, D-203.
-        test($(Button.class).withClassName("assistant-toggle").single()).click();
-
-        test($(MessageInput.class).withClassName("assistant-input").single()).send("Is 24.9.21 safe?");
-
-        Section assistant = panel("assistant");
-        List<String> rows = $(TableRow.class, assistant).all().stream().skip(1)
-                .filter(row -> Long.parseLong(firstCell(row)) > started)
-                .map(row -> row.getElement().getAttribute("data-kind") + " "
-                        + row.getElement().getTextRecursively())
-                .toList();
-        assertThat(rows).hasSize(3);
-        // Newest first: the answer, the tool call, the prompt.
-        assertThat(rows.get(0)).startsWith("answer ").contains("Chat", "team", "Answer",
-                "The measurements of 24.9.21 say **fix_available**");
-        assertThat(rows.get(1)).startsWith("tool ").contains("Tool call", "versionStatus {\"version\":\"24.9.21\"}");
-        assertThat(rows.get(2)).startsWith("prompt ").contains("Prompt", "Is 24.9.21 safe?");
-    }
-
-    // DIA-07, D-283: a prompt opens on what went to the model
-    @Test
-    void a_prompt_opens_on_the_system_prompt_tools_and_message_it_sent() {
-        navigate(DiagnosticsView.class);
-        test($(Button.class).withClassName("assistant-toggle").single()).click();
-        test($(MessageInput.class).withClassName("assistant-input").single()).send("Is 24.9.21 safe?");
-
-        Details fold = $(Details.class, panel("assistant")).withClassName("diagnostics-sent-fold").first();
-        assertThat(fold.getSummaryText()).isEqualTo("Is 24.9.21 safe?");
-        assertThat(fold.isOpened()).isFalse();
-        String sent = fold.getElement().getTextRecursively();
-        assertThat(sent).contains("System prompt", Prompts.text(Prompts.ASSISTANT).strip().lines().findFirst().orElseThrow(),
-                "Tools", "Message", "Is 24.9.21 safe?")
-                .doesNotContain("Attachments");
     }
 
     // The refusal: diagnostics is for the team role only
@@ -310,10 +260,6 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
                 .filter(found -> route.equals(found.getElement().getAttribute("data-route"))).findFirst();
         assertThat(row).as("the row of %s", route).isPresent();
         return row.get().getElement().getChildren().map(cell -> cell.getTextRecursively()).toList();
-    }
-
-    private static String firstCell(Component row) {
-        return row.getElement().getChild(0).getTextRecursively();
     }
 
     /**

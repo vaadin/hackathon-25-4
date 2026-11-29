@@ -21,7 +21,6 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.ObjectProvider;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
@@ -77,7 +76,6 @@ import com.vaadin.securitystatus.team.workbench.VerdictDraft;
 import com.vaadin.securitystatus.team.workbench.VerdictDrafts;
 import com.vaadin.securitystatus.team.workbench.VerdictYaml.Handover;
 import com.vaadin.securitystatus.team.workbench.VerdictYaml;
-import com.vaadin.securitystatus.ui.common.AiSurfaces;
 import com.vaadin.securitystatus.ui.common.DataOutageNotice;
 import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.common.nav.Address;
@@ -156,9 +154,6 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
     private final Paragraph tooLong = new Paragraph();
     private final Paragraph lastSaved = new Paragraph();
 
-    /** The paste box of the form, when the assistant is there to offer it. */
-    private final ObjectProvider<AiSurfaces> ai;
-
     /** What the queue said when last read, kept for the listeners, which may not read signals. */
     private Optional<VerdictQueue> loaded = Optional.empty();
     /** The rows drawn, by package, in their order. */
@@ -169,11 +164,9 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
     /** The ticks of the advisories of the row the form belongs to, by id. */
     private final Map<String, Checkbox> ticks = new LinkedHashMap<>();
 
-    public WorkbenchView(SecurityDataService data, DataRefreshSignal refresh, VerdictDrafts drafts,
-            ObjectProvider<AiSurfaces> ai) {
+    public WorkbenchView(SecurityDataService data, DataRefreshSignal refresh, VerdictDrafts drafts) {
         this.data = data;
         this.drafts = drafts;
-        this.ai = ai;
         addClassName("workbench-view");
         lead.addClassName("workbench-lead");
         hint.addClassNames("workbench-hint", "workbench-intro");
@@ -903,11 +896,7 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         var check = paragraph("workbench-check", getTranslation("workbench.check"));
         output.add(preview, reach, platform, path, actions, refusal, tooLong, lastSaved, check, yamlSource);
 
-        // The paste box sits above the form, in the form's column: it fills the
-        // form and nothing else, and saving stays the Save button's alone.
-        var formColumn = css(new Div(), "workbench-form-column");
-        ai.ifAvailable(surfaces -> formColumn.add(surfaces.formFill(form.layout(), form.binder(), form.personOnly())));
-        formColumn.add(picks, form);
+        var formColumn = css(new Div(picks, form), "workbench-form-column");
         var columns = css(new Div(formColumn, output), "workbench-columns");
         composer.add(composing, reuse, filled, narrow, columns);
     }

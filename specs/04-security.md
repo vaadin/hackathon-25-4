@@ -35,11 +35,9 @@ Read only screens have no action rules. The two actions that exist:
 | Saving a verdict draft | `SECURITY` only, enforced in the service, not the view | `WorkbenchSecurityTest` |
 | Opening the GitHub editor handoff | `SECURITY` only, and the YAML travels in the URL to github.com, where GitHub's own authentication takes over | `WorkbenchSecurityTest` |
 
-The assistant runs under the session's authentication: its tools read the same service layer, so an unauthenticated session cannot reach workbench tools because the assistant surface itself is internal.
-
 ## Content Security Policy
 
-25.4 ships `ContentSecurityPolicy` support and this application turns it on, in enforcing mode, as epic 01 work. A security page that answers security questions should not itself ship with an open policy, and doing it on a beta is exactly the kind of real world trial the hackathon wants: a Flow application with push, uploads, the AI components and a PDF viewer under one enforced policy. Every directive the components force us to loosen is a row in `specs/FEEDBACK-25.4.md`, because each one is a fact the Vaadin teams want.
+25.4 ships `ContentSecurityPolicy` support and this application turns it on, in enforcing mode, as epic 01 work. A security page that answers security questions should not itself ship with an open policy, and doing it on a beta is exactly the kind of real world trial the hackathon wants: a Flow application with push, uploads and a PDF viewer under one enforced policy. Every directive the components force us to loosen is a row in `specs/FEEDBACK-25.4.md`, because each one is a fact the Vaadin teams want.
 
 The policy: `default-src 'self'`; `script-src 'self' 'unsafe-inline' 'unsafe-eval'`, because the bootstrap starts the engine inline and the engine builds functions from strings; `style-src 'self' 'unsafe-inline'`; `img-src` and `font-src 'self' data:`; `connect-src 'self'`; `object-src 'none'`; `base-uri 'self'`; `form-action 'self' https://github.com`, D-128; `frame-ancestors 'none'`; `report-uri /csp-report`. Spring Security sends it on every response, and `CspOnBootstrapPage` sends it on the bootstrap page, which leaves without Spring Security's headers. `vaadin.csp=warn`, D-02.
 

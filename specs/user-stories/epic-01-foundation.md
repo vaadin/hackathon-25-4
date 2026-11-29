@@ -24,7 +24,7 @@
 **As a** team member **I want** the internal screens behind a real sign in **so that** the deterrent gates of the static site become a boundary.
 
 **Tasks:**
-- [x] Internal parent with the drawer and assistant mount: since D-203 the left panel holds the route's own `DrawerContent`, the destinations are links in the bar, and the assistant mount is a panel on the right
+- [x] Internal parent with the drawer: since D-203 the left panel holds the route's own `DrawerContent` and the destinations are links in the bar
 - [x] `VaadinSecurityConfigurer`, the `demo` profile's login view and two accounts, the `cas` profile's single sign on, route rules, D-258
 - [x] Return to the asked route after sign in
 - [x] `VaadinExpiredSessionStrategy` with the one notice

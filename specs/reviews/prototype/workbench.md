@@ -1,6 +1,6 @@
 # Prototype comparison: the verdict workbench
 
-Compared on 2026-11-22, both sides reading the same published `data/queue.json`, 101 packages and 213 verdicts: the prototype at https://vaadin.github.io/cve-status/findings/workbench.html past its client side gate with the internal account the person gave, and this application in development mode on live data, on port 8090, without the model key, signed in as the team, with its drafts in a scratch directory. Both at 1920 by 1080. Screenshots: `prototype-workbench.png`; `app-workbench-before.png` before this change and `app-workbench.png` after it.
+Compared on 2026-11-22, both sides reading the same published `data/queue.json`, 101 packages and 213 verdicts: the prototype at https://vaadin.github.io/cve-status/findings/workbench.html past its client side gate with the internal account the person gave, and this application in development mode on live data, on port 8090, signed in as the team, with its drafts in a scratch directory. Both at 1920 by 1080. Screenshots: `prototype-workbench.png`; `app-workbench-before.png` before this change and `app-workbench.png` after it.
 
 The states put to both: arrival over every series; the series 14.14 and 24.9; the first row, node-forge, opened; org.apache.tomcat.embed:tomcat-embed-core opened with its verdict form, which carries 17 verdicts to fill from; a package carrying exactly one verdict opened; a composed verdict. The whole text was compared line by line. The prototype's rules were read in `web/findings/bench.js`; no code was copied. Nothing was submitted to github.com on either side.
 
@@ -48,7 +48,6 @@ The states put to both: arrival over every series; the series 14.14 and 24.9; th
 | The YAML carries the store's header comment, `null` for empty keys | No header, empty keys omitted, D-122 | Keep as app extra, D-122 |
 | "Then run python scripts/ci/check_assessments.py, ..." | Absent | Add, transcribe wording |
 | No drafts | Saved drafts, everybody's, D-131 | Keep as app extra |
-| No paste box | The paste box of epic 11 | Keep as app extra |
 | Footer: "The heads of the followed series only, ..." | Absent | Add, transcribe wording |
 
 ## Data

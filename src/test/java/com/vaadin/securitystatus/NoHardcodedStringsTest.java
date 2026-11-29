@@ -37,8 +37,7 @@ class NoHardcodedStringsTest {
     private static final Path SOURCES = Path.of("src/main/java/com/vaadin/securitystatus");
 
     private static final Map<String, String> NOT_WORDING = Map.of("ThemeMemory.java",
-            "the first paint script, JavaScript in a text block", "AdvisoryCatalogue.java",
-            "SQL statements, read by the database", "TeamNavigation.java",
+            "the first paint script, JavaScript in a text block", "TeamNavigation.java",
             "the script that keeps Findings closed, JavaScript in a text block");
 
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
@@ -77,7 +76,7 @@ class NoHardcodedStringsTest {
         assertThat(findings.getFirst().line()).isEqualTo(6);
     }
 
-    /** The team's two go with the team, so without it only the common one is expected, D-254. */
+    /** The team's one goes with the team, so without it only the common one is expected, D-254. */
     @Test
     void the_exempt_files_exist_so_the_list_cannot_rot() throws IOException {
         try (var files = Files.walk(SOURCES)) {

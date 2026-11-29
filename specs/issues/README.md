@@ -45,7 +45,7 @@ The body is as short as it can be and still be acted on by somebody who has neve
 
 A documentation draft has no project: its Reproduce section quotes the page and the sentence that is missing or wrong, and Getting the project is dropped.
 
-A draft says what it needs when the reader may not have it: a commercial licence, an API key, Chrome.
+A draft says what it needs when the reader may not have it: a commercial licence, Chrome.
 
 ## The reproducer
 
@@ -86,14 +86,14 @@ The destination follows the artefact, not the symptom.
 | --- | --- |
 | Server API, binder, signals, router, security, the dev loop | `vaadin/flow` |
 | A component misbehaving in the browser, theme CSS | `vaadin/web-components` |
-| A component's Java API, and the whole AI family, `vaadin-ai-*` | `vaadin/flow-components` |
+| A component's Java API | `vaadin/flow-components` |
 | Browserless testing | `vaadin/browserless-test` |
 | TestBench | `vaadin/testbench` |
 | Documented but absent, wrong or missing docs | `vaadin/docs`, naming the page |
 | Copilot and the dev tools window | `vaadin/copilot-internal` |
 | BOM, versions, or nobody can tell who owns it | `vaadin/platform` |
 
-In 25.3 ten issues were transferred by triage after posting. Six were AI findings filed under `flow` that belong to `flow-components`.
+In 25.3 ten issues were transferred by triage after posting, most of them component findings filed under `flow` that belong to `flow-components`.
 
 ## Posting
 

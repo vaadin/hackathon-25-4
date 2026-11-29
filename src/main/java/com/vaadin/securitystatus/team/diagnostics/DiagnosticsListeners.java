@@ -20,8 +20,8 @@ import com.vaadin.flow.server.VaadinServiceInitListener;
  * Registers the diagnostics listeners once, when the service starts: the
  * navigations with their outcomes and the requests with their durations on the
  * service event bus, and the sessions through its lifecycle listeners. The
- * policy violations and the assistant tail are kept in {@code base} and read by
- * the view through their own signals, D-151.
+ * policy violations are kept in {@code security} and read by the view
+ * through their own signal, D-151.
  *
  * <p>
  * A listener runs on the request thread around the work it reports, so each

@@ -382,8 +382,7 @@
 .explorer-group-note,
 .explorer-group-more,
 .explorer-finding-missing,
-.explorer-detail-summary,
-.assistant-mock {
+.explorer-detail-summary {
     margin: 0;
     color: var(--vaadin-text-color-secondary);
     font-size: 0.875rem;

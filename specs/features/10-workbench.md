@@ -26,7 +26,6 @@ The layout and the words are the prototype's, compared past its gate on 2026-11-
 - The form is one column, its labels beside the fields, 10em wide and aligned to their end, through the 25.4 side labels of Form Layout. It binds the `VerdictDraft` entity with two levels of checking, defined in `01-domain-model.md`: saving a draft checks only formats, and exporting also requires what a verdict needs, the commentary among it, D-223.
 - Fields, labelled and explained in the prototype's words where it has them: verdict id, package coordinate, advisories, what we are saying from the closed vocabulary with each word's sentence, how far it was taken, which Vaadin versions it applies to, what it means for a Vaadin application, what the reader can do today, why, what it is waiting on, the release that will carry the fix, the pull requests that fix it, what was checked, supersedes, who assessed it. One line fields: verdict id, package, Vaadin versions, the release that will carry the fix, supersedes, who assessed it. Selects: what we are saying and how far it was taken, each word followed by its sentence. Every other field is a text area.
 - The proposed verdict id is the purl without "pkg:", every run of characters other than letters and digits turned into one hyphen and lowercased, then the series the same way when one is chosen, then the day as yyyy-mm-dd, all joined by hyphens; the person may edit it, D-124.
-- A paste box above the form, "Fill from prose", offered only where the assistant is, D-236: prose in, fields filled by the Form AI controller per `06-ai.md`, each marked "Filled from the pasted text". The model's instructions tell it never to write the verdict id, who assessed it or supersedes. Nothing is saved until a person presses Save.
 - Drafts persist in H2 and survive a restart, one per advisory and package pair, newest wins. Under "Saved drafts" they are listed with the columns Verdict, Advisories, Package, Saved by and "Saved, UTC", or "No draft is saved yet." Clicking one shuts any open row and restores the draft into the fold at the foot, opened. Enter in a one line field of the form saves, as Save draft does; text areas keep Enter for a new line, D-256.
 
 ### The output
@@ -77,8 +76,6 @@ The layout and the words are the prototype's, compared past its gate on 2026-11-
 | WRK-09 | A series chosen | Ranking the rows | By what would close there, the queue's order between equals | unit | `QueueRulesTest` |
 | WRK-10 | Words typed over the queue | A package name, an advisory id, then nothing that matches | The rows narrowed to those, the count of matches, then the none sentence, the words kept in the chips | browserless | `WorkbenchBrowserlessTest` |
 
-The AI fill's test case lives in `features/11-assistant.md` as AST-08, with the epic that builds it.
-
 ## Still open
 
 Written from the code as it stands at the close of the prototype alignment, 2026-11-22, after session six rebuilt the queue, D-220 to D-223. Each line names where the code shows it and the decision or draft behind it.
@@ -90,6 +87,6 @@ Written from the code as it stands at the close of the prototype alignment, 2026
 - The YAML carries no header comment and no null keys, where the prototype writes both, `VerdictYaml`, D-122.
 - The `Ready` group follows `01-domain-model.md` only in part: it also requires impact for `no_risk` and the commentary, and it does not enforce a fix version when `fixExpected` names a release, `VerdictDraft`, `VerdictForm`, D-123, D-223.
 - The queue fixture has no unjudged advisory, so the ranking by what one verdict would close on a series is proven only by `QueueRulesTest` on a queue built in the test.
-- Kept as app extras the prototype does not have: the summary in figures, the live YAML beside the form, Save, Export in two steps, Copy, the drafts, the paste box and the id rule of D-124, D-220.
+- Kept as app extras the prototype does not have: the summary in figures, the live YAML beside the form, Save, Export in two steps, Copy, the drafts and the id rule of D-124, D-220.
 - No browser test covers the workbench; the closed list names none, and `CspIT` covers only its `form-action`, D-128.
 - The Definition of Done says the YAML round trips on every fixture draft; there is no set of fixture drafts, `VerdictYamlTest` round trips one full draft and one minimal draft built in the test.

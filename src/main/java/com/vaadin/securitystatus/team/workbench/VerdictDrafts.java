@@ -17,7 +17,7 @@ import com.vaadin.securitystatus.team.workbench.VerdictYaml.Handover;
 /**
  * The workbench's two actions and the drafts they keep. Every method checks
  * the caller's role itself, so the rule of {@code 04-security.md} holds
- * whatever calls it, a view, the assistant of epic 11 or a test, D-126.
+ * whatever calls it, a view or a test, D-126.
  *
  * <p>
  * One draft per advisory and package pair: a save of a pair that is already

@@ -2,14 +2,14 @@
 
 **Goal:** the 25.4 lifecycle events counted on real traffic and readable live.
 **Feature spec:** `specs/features/12-diagnostics.md`
-**Dependencies:** epic 01, and epic 11 for the assistant tail.
+**Dependencies:** epic 01.
 
 ---
 
 ### US-12.1: The listeners
 
 **Tasks:**
-- [ ] Service init listener registering navigation, request, session, CSP and interception listeners
+- [ ] Service init listener registering navigation, request, session and CSP listeners
 - [ ] The signal singleton with counters and ring tails
 
 **25.4 APIs:** `NavigationStartedEvent`, `NavigationEndedEvent` outcomes, `RequestStartedEvent`, `RequestEndedEvent`.
@@ -20,7 +20,7 @@
 ### US-12.2: The view
 
 **Tasks:**
-- [x] The six cards on a Dashboard, the reader's extended client details among them, D-232
+- [x] The five cards on a Dashboard, the reader's extended client details among them, D-232
 
 **25.4 APIs:** extended client details typed accessors.
 **Verified by:** `DiagnosticsBrowserlessTest`

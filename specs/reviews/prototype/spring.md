@@ -1,6 +1,6 @@
 # Prototype comparison: the Spring Boot page
 
-Compared on 2026-11-22, both sides reading the same published data, `generated_at` 2026-11-22T05:30:11Z: the prototype at https://vaadin.github.io/cve-status/findings/spring.html past its client side gate with the internal account the person gave, and this application in development mode on live data, on port 8090, without the model key, signed in as the team. Both at 1920 by 1080. Screenshots: `prototype-spring.png`; `app-spring-before.png` before this change and `app-spring.png` after it.
+Compared on 2026-11-22, both sides reading the same published data, `generated_at` 2026-11-22T05:30:11Z: the prototype at https://vaadin.github.io/cve-status/findings/spring.html past its client side gate with the internal account the person gave, and this application in development mode on live data, on port 8090, signed in as the team. Both at 1920 by 1080. Screenshots: `prototype-spring.png`; `app-spring-before.png` before this change and `app-spring.png` after it.
 
 The page has one state, so both were read on arrival, then with every release opened, and the whole text compared line by line. The prototype's rules were read in `web/findings/spring.js`; no code was copied.
 

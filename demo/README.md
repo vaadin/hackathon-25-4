@@ -38,7 +38,7 @@ ffmpeg -ss 38 -t 12 -i video/customer.mp4 -i /tmp/pal.png \
 
 Ten frames a second at 900 pixels keeps twelve seconds around a megabyte and a half, inside GitHub's ten megabyte limit for an image. The whole walks stay as the two videos, which a reader downloads.
 
-The stills are shrunk to 1200 pixels and encoded as WebP, which is what keeps sixteen screens under a megabyte in the repository:
+The stills are shrunk to 1200 pixels and encoded as WebP, which is what keeps thirteen screens under a megabyte in the repository:
 
 ```bash
 magick shot.png -resize 1200x -strip /tmp/r.png && cwebp -q 82 /tmp/r.png -o screenshots/shot.webp
@@ -53,4 +53,3 @@ A headless browser records no pointer and writes no narration, so a viewer sees 
 - **Escape in the version field withdraws the question** and goes home, which is what the specification asks for. Press Enter to close the version list, never Escape, or the walk ends up back on the front page.
 - **The viewport must not be forced wider than the window.** A forced viewport is pinned for the life of the page, and the capture is then taken on a canvas nobody is looking at.
 - **The product chips in the explorer are links**, not checkboxes, because every filter control writes the selection into the address.
-- **A live model takes twenty to twenty five seconds a turn.** The team recording is mostly waiting for two of them. Without `OPENAI_API_KEY` the assistant replays recorded answers instantly, which is the faster take and the one that cannot surprise you on stage.

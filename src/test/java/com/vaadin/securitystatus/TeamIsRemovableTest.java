@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
  * {@code team} and {@code ui.team}, its stylesheets under
  * {@code styles/team} and their imports. That holds only while nothing
  * outside those packages names anything inside them; the customer side
- * reaches the team through {@code ui.common.TeamEntrance} and {@code AiSurfaces}
- * beans, and the team registers its own routes.
+ * reaches the team through the {@code ui.common.TeamEntrance} bean, and the
+ * team registers its own routes.
  */
 class TeamIsRemovableTest {
 
@@ -74,7 +74,7 @@ class TeamIsRemovableTest {
         try (Stream<Path> files = Files.walk(STYLES)) {
             offenders = files.filter(path -> path.toString().endsWith(".css"))
                     .filter(path -> !path.startsWith(STYLES.resolve("team")))
-                    .filter(path -> read(path).matches("(?s).*\\.(internal-|customer-team|assistant-|explorer-|workbench-|diagnostics-).*"))
+                    .filter(path -> read(path).matches("(?s).*\\.(internal-|customer-team|explorer-|workbench-|diagnostics-).*"))
                     .map(Path::toString).toList();
         }
         assertThat(offenders).isEmpty();

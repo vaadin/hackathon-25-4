@@ -12,13 +12,12 @@ All through the `VaadinService` event bus and the 25.4 lifecycle events, registe
 | `RequestEndedEvent` | Request counts and durations per minute and per handler kind, the last 60 minutes. `RequestStartedEvent` is not listened to |
 | Session lifecycle | Live session count |
 | CSP violations | The last N reports, because `04-security.md` turns enforcement on and somebody has to see what it catches |
-| Assistant interception | The last N prompts and tool calls, from `06-ai.md` |
 
 Counters live in a singleton holding signals, ring buffered, never persisted. Restart means zero, which a diagnostics view may say.
 
 ## The diagnostics view
 
-`/diagnostics`, role `SECURITY`. A board of six cards on the commercial `Dashboard`, D-232: navigations by route and outcome, request timings, sessions now with the data's age, the reader's browser, policy violations, and assistant exchanges. Edit cards moves, resizes and removes them, Add a card brings a removed one back, Restore the default cards puts the six back, and the arrangement is kept in the browser's local storage. Every card is bound to a shared signal. Everything updates live through the signals, no refresh button, because a diagnostics view with a refresh button is a screenshot.
+`/diagnostics`, role `SECURITY`. A board of five cards on the commercial `Dashboard`, D-232: navigations by route and outcome, request timings, sessions now with the data's age, the reader's browser, and policy violations. Edit cards moves, resizes and removes them, Add a card brings a removed one back, Restore the default cards puts the five back, and the arrangement is kept in the browser's local storage. Every card is bound to a shared signal. Everything updates live through the signals, no refresh button, because a diagnostics view with a refresh button is a screenshot.
 
 Extended client details, typed in 25.4, are shown for the reader's own session: timezone, pixel ratio, viewport. One session's facts, to prove the API, not a fleet view.
 

@@ -62,4 +62,4 @@ The gate runs with no network. `src/test/resources/pages/` holds one committed f
 
 If a screen needs a value these endpoints do not carry, the fix is an additive export in the cve-status pipeline. The need is recorded first in `specs/FEEDBACK-25.4.md` under data needs, with the screen, the field and why nothing present covers it, and the screen ships with the value omitted until the export exists. Inventing the value here is forbidden by rule 4, and computing it here is forbidden by the shape rule in `01-domain-model.md`.
 
-Known candidates at specification time, one: the explorer's short product codes, missing from `data/front.json` as described above, already a row in the feedback file. Every other field the thirteen epics name was found in the captured answers above.
+Known candidates at specification time, one: the explorer's short product codes, missing from `data/front.json` as described above, already a row in the feedback file. Every other field the twelve epics name was found in the captured answers above.

@@ -56,11 +56,11 @@ Four passes, and what may happen in each is part of the specification because mi
 | Polish, step one: vibe coding | Interactive, with the dev loop running and a browser open. Behaviour and appearance are argued out view by view and changed in seconds | No tests are run and none are written, even at the cost of a red suite |
 | Polish, step two | Unattended. The specifications are brought up to what the screens now do, the tests are written or repaired, and the gate is green again | No new behaviour |
 
-The epics map onto the passes like this: epics 01 to 11 are the implementation pass, then polish step one runs interactively, then epic 12 lands, because it instruments screens rather than shaping them and instrumenting a screen still being redesigned is work done twice, and epic 13 is polish step two itself, which is why its feature document adds no behaviour.
+The epics map onto the passes like this: epics 01 to 10 are the implementation pass, then polish step one runs interactively, then epic 12 lands, because it instruments screens rather than shaping them and instrumenting a screen still being redesigned is work done twice, and epic 13 is polish step two itself, which is why its feature document adds no behaviour.
 
 ## Licensing
 
-There is a Vaadin licence, so a commercial component is the default choice wherever it is the right tool, and choosing a core component in its place needs a reason. What that comes to here: the AI controllers drive the assistant, the workbench form and the advisories grid, `PdfViewer` previews the audit export, and `Dashboard` holds the diagnostics board, D-232. Charts is not used: the workbench summary is figures in two tables, D-119. GridPro and Crud have no work here that plain Grid and layouts do not do better, because almost everything on these screens is read only, and that absence is itself a data point for the 25.4 report.
+There is a Vaadin licence, so a commercial component is the default choice wherever it is the right tool, and choosing a core component in its place needs a reason. What that comes to here: `PdfViewer` previews the audit export, and `Dashboard` holds the diagnostics board, D-232. Charts is not used: the workbench summary is figures in two tables, D-119. GridPro and Crud have no work here that plain Grid and layouts do not do better, because almost everything on these screens is read only, and that absence is itself a data point for the 25.4 report.
 
 No code here checks a licence, degrades, hides a feature or offers a substitute for one. Vaadin enforces its own terms: a production frontend build without a licence fails, and development marks what is unlicensed.
 
@@ -72,13 +72,13 @@ No code here checks a licence, degrades, hides a feature or offers a substitute 
 | Customer with advisory ids | signed in | Pastes one or more CVE or GHSA ids, with or without a version, and reads what each means for them |
 | Auditor with a scanner report | signed in | Uploads an osv-scanner, OWASP Dependency-Check, bomber or CycloneDX JSON file and takes away a triaged answer, as CSV and as a PDF preview |
 | Support engineer | signed in | Answers a ticket from the same screens, and copies the answer with one control |
-| Security team member | signed in, role `SECURITY` | Reads the explorer, the release and Spring Boot pages, works the verdict workbench, asks the assistant |
+| Security team member | signed in, role `SECURITY` | Reads the explorer, the release and Spring Boot pages, works the verdict workbench |
 
 Every actor signs in since D-258, where the first four were specified anonymous. The page is going to live inside My account on vaadin.com, where the reader arrives signed in already, and `04-security.md` carries the reasoning.
 
 ## Phases and epics
 
-Phase 1 is the customer page, complete, and demoable on its own. Phase 2 is the internal half plus the assistant.
+Phase 1 is the customer page, complete, and demoable on its own. Phase 2 is the internal half.
 
 | Phase | Epic | Size |
 | --- | --- | --- |
@@ -92,11 +92,10 @@ Phase 1 is the customer page, complete, and demoable on its own. Phase 2 is the 
 | 2 | 08 Explorer front door | L |
 | 2 | 09 Release and Spring Boot pages | M |
 | 2 | 10 Verdict workbench | M |
-| 2 | 11 Assistant | L |
 | 2 | 12 Diagnostics | S |
 | 2 | 13 Tests, sweep and demo polish | M |
 
-If time runs out, cut phase 2 from the bottom of this order: 12, 13, 09, 10. Epics 08 and 11 are not on the cut list: the explorer is the internal half of the brief and the assistant is a MUST.
+If time runs out, cut phase 2 from the bottom of this order: 12, 13, 09, 10. Epic 08 is not on the cut list: the explorer is the internal half of the brief.
 
 ## Use cases
 
@@ -166,10 +165,6 @@ These are the acceptance tests, written in the language of the actor. Each one i
 | W2 | Compose a verdict in a real form with validation, and read the YAML it produces |
 | W3 | Open GitHub's new file editor with the YAML and the right path prefilled |
 | W4 | Keep a draft between sessions |
-| A1 | Ask the assistant "is 24.9.21 safe" and get the measured answer with the source named |
-| A2 | Ask "what does CVE X mean for me" and get the verdict, not an opinion |
-| A3 | Photograph or screenshot a scanner line and have the assistant read it and answer it |
-| A4 | Ask the advisories grid for a slice in plain language |
 | D1 | Open diagnostics and read navigation outcomes, request timings and session counts, live |
 
 ## Glossary
@@ -207,14 +202,13 @@ Every feature lands in exactly one epic unless two are named. If an epic is cut,
 | `DisableOnClickMode` | 03, the Check button while a question is answered |
 | The `Download` API, content types, URL postfix, download from a component click | 06, and epic 08 reuses it for the per release files |
 | PDF Viewer | 06, the audit report preview |
-| `UploadCapture` | 11, photographing a scanner line |
 | `GridContextMenu` dynamic content | 07, the advisories context menu |
 | FormLayout side labels, `LabelTextAlign` | 10, the verdict form |
 | `NativeForm` with method and enctype | 10, the GET into GitHub's new file editor |
 | `NavigationStartedEvent`, `NavigationEndedEvent` and its outcomes | 12 |
 | `RequestStartedEvent`, `RequestEndedEvent` | 12 |
 | Extended client details typed accessors | 12 |
-| Browserless testers for uploads and constraints, JUnit 6 extensions, AI view testing | 13, and every epic's tests inherit them |
+| Browserless testers for uploads and constraints, JUnit 6 extensions | 13, and every epic's tests inherit them |
 | Multi select combo box selection change, value change modes on fields | 03, the lookup fields |
 
 ### Still open in the coverage
@@ -224,8 +218,8 @@ Written at the end of epic 13, from the code, and brought up to date at the clos
 - Typed JavaScript from the server is covered in part. Declared `@JsDefinition` snippets with `@JsExpression` are used for the scroll actions of epic 04, the lookup's key filters and field clearing of epic 03, and the theme switch, whose system preference read returns a typed boolean, D-157. `callJsFunction` and `addJsInitializer` are used nowhere: the copy answer control of epic 05 uses the platform's Clipboard API instead, D-63, and no existing code has a lifecycle an initializer would fit. The table's claim for epics 04 and 05 is true only for `JsExpression`, `JsSnippet` and return values.
 - `ShortcutFilterJs` is internal, so the slash key is a filtered `keydown` listener and not a shortcut registration, draft 12b.
 - `CspMode` and the 25.4 strict mode are not used; the policy is our own with `vaadin.csp=warn`, D-02.
-- The JUnit 6 browserless extensions are used for the one test that needs no Spring context, `AssistantPanelBrowserlessTest`; every view test extends `SpringBrowserlessTest`, which the documentation says the extensions do not replace.
-- `QueryPage` is not used for tool results, D-143. `RequestStartedEvent` is not listened to, only `RequestEndedEvent`.
+- The JUnit 6 browserless extensions are not used: every view test extends `SpringBrowserlessTest`, which the documentation says the extensions do not replace.
+- `RequestStartedEvent` is not listened to, only `RequestEndedEvent`.
 - ComboBox partial match mode, claimed for epic 03 in the 25.3 table, is not used: 25.4.0-beta2 refuses it beside custom values, D-40, and the requirement left feature 03 with D-173.
 - Master Detail Layout, claimed for epic 08, left the explorer with D-204, and the internal shell's left panel holds the team's side navigation and under it the route's own filter and products, D-237, D-251: what the overview names for those two screens is now that panel and an opened `Details` per series.
 
@@ -236,6 +230,7 @@ The brief asks for all of 25.4, so what is not claimed is named, with a decision
 | Arrival | Decision |
 | --- | --- |
 | `Audio`, `Video`, `Media`, `Source` | Out. Nothing on these screens plays media, and a demo jingle would be the forced use the first section forbids |
+| `UploadCapture` | Out. Nothing here asks the reader for a photograph |
 | `Slider` | Out. Severity here is four words with fixed meanings, and the design filters them with labelled pills a reader can name in a ticket. A range slider would be vaguer and prettier, which is the wrong trade for a security page |
 | OAuth2 and Keycloak additions: `KeycloakOidcUserMapper`, role mapping | Not taken, and no longer for the reason first written here. The application does sign in against a real identity provider since D-258, vaadin.com's own, which speaks CAS rather than OAuth2, so these two land nowhere. `04-security.md` holds the configuration |
 | `NativeButton.Type` | Not claimed on its own. If the workbench's `NativeForm` uses a submit button it arrives there for free |
@@ -249,9 +244,6 @@ The brief asks for all of 25.4, so what is not claimed is named, with a decision
 
 | 25.3 feature | Epic |
 | --- | --- |
-| AI orchestrator, message list, input, tool calling, `ToolException`, conversation history | 11 |
-| Form AI controller | 11, filling the workbench verdict form |
-| Grid AI controller | 11, the advisories grid |
 | Switch | 06, the scan screen's show secure findings toggle. The theme toggle became an icon button, D-247, and the explorer's Spring switch left with D-266 |
 | Markdown | 05, impact and commentary prose, and 10, the YAML preview |
 | Table family | 04, the Spring Boot table, and 05, the coordinates |

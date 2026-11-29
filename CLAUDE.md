@@ -24,14 +24,14 @@ src/main/java/com/vaadin/securitystatus/
   data/                the Pages client, caching, read models
   security/            Spring Security, roles, the CSP
   customer/            the customer's rules, no components
-  team/                the team's rules: explorer/ workbench/ assistant/ diagnostics/
-  ui/common/           what both UIs share: app bar, login, theme, headings, downloads, Parts, nav helpers, the TeamEntrance and AiSurfaces extension points
+  team/                the team's rules: explorer/ workbench/ diagnostics/
+  ui/common/           what both UIs share: app bar, login, theme, headings, downloads, Parts, nav helpers, the TeamEntrance extension point
   ui/customer/         the customer UI: CustomerLayout, its views, the lookup, PdfPreview, NotFoundView
   ui/team/             the team UI: InternalLayout, TeamNavigation and the views per area
 src/main/resources/META-INF/resources/   all CSS and the app icon icons/favicon.svg: one palette in styles.css, state classes in styles/common/state.css, styles/{common,customer,team}
 ```
 
-The team is removable, D-254: delete `team/`, `ui/team/`, `styles/team/` with its imports in `styles.css`, the team's tests, and its specifications: features and epics 08 to 12, and the rows of `01-foundation.md` and of US-1.2 in its epic that `ShellSecurityBrowserlessTest` verifies. `TeamIsRemovableTest` keeps it that way.
+The team is removable, D-254: delete `team/`, `ui/team/`, `styles/team/` with its imports in `styles.css`, the team's tests, and its specifications: features and epics 08 to 10 and 12, and the rows of `01-foundation.md` and of US-1.2 in its epic that `ShellSecurityBrowserlessTest` verifies. `TeamIsRemovableTest` keeps it that way.
 
 ## Hard rules
 
@@ -42,7 +42,7 @@ The team is removable, D-254: delete `team/`, `ui/team/`, `styles/team/` with it
 5. No user visible string literal in Java. Everything goes through the translation bundle.
 6. CSS lives in `src/main/resources/META-INF/resources`, imported from one `styles.css`.
 7. Subscriptions register in `Component.whenAttached` and release through the returned registration.
-8. The default build must boot and pass tests with no commercial licence, no LLM key, and no network beyond the one fixture refresh task.
+8. The default build must boot and pass tests with no commercial licence and no network beyond the one fixture refresh task.
 
 ## Using the Vaadin MCP
 
@@ -68,7 +68,7 @@ Never run the application through Maven and through the dev loop daemon at the s
 
 A story is done when all of these hold:
 
-1. `./mvnw verify` is green on the default profile, with no licence, no key and no network.
+1. `./mvnw verify` is green on the default profile, with no licence and no network.
 2. Every acceptance criterion of the story's feature document is checked.
 3. Every test case in that document's table exists, in the tier the table names.
 4. The application boots and the touched view works, verified with Playwright.

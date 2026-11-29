@@ -21,7 +21,7 @@
 **Tasks:**
 - [x] The literal sweep, the absence sweep, the browserless additions exercised
 
-**25.x APIs:** browserless testers, JUnit 6 extensions, AI view testing.
+**25.x APIs:** browserless testers.
 **Verified by:** `NoHardcodedStringsTest`, `AbsenceSweepBrowserlessTest`, `TeamAbsenceSweepBrowserlessTest`
 
 ---

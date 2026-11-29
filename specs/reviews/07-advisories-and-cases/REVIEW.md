@@ -34,7 +34,7 @@ None found.
 ### Major
 
 1. No impact column, D-82: the feature's sixth column is missing because the data does not carry it.
-2. No way to find one advisory in 535 rows other than scrolling. The feature does not ask for a search, epic 11's grid AI is meant to fill this for signed in users only, and a customer gets nothing.
+2. No way to find one advisory in 535 rows other than scrolling. The feature does not ask for a search, so nobody gets one.
 3. The context menu is undiscoverable: no hint, no menu button in the row.
 
 ### Minor

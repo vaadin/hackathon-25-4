@@ -17,7 +17,6 @@ A test only belongs in the IT tier if it is on the closed list in `specs/08-test
 - No `Thread.sleep`. Use the framework's waiting, or `runPendingSignalsTasks()` after mutating a shared signal from another session.
 - No dependence on the wall clock. The `Clock` bean is fixed in the test profile.
 - No network. The data service answers from the committed fixtures under `src/test/resources/pages/`, which are refreshed by a script and never edited by hand.
-- The assistant is always the mock provider with cassettes.
 - Multi user tests use `BrowserlessApplicationContext`. Close windows, then users, then the context.
 - Assert the refusal, not only the happy path. Every rule in `specs/04-security.md` has a test that proves it says no.
 

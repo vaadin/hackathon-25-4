@@ -1,6 +1,6 @@
 # Prototype comparison: the advisories list
 
-Compared on 2026-11-22, both sides reading the same published data, `generated_at` of that day, 534 advisories in the catalogue: the prototype at https://vaadin.github.io/cve-status/ signed in through its client side gate with the customer account the person gave, asked through `#advisories` and `#advisories?verdict=<word>` for each verdict, and this application in development mode on live data, without the model key, through `/advisories` and `/advisories?verdict=<word>`. Both at 1920 by 1080 and at 390 by 844. Screenshots: `prototype-advisories.png` and `prototype-advisories-390.png` for the prototype, `app-advisories-before.png` and `app-advisories-390-before.png` for the application before this change, `app-advisories.png` and `app-advisories-390.png` after it.
+Compared on 2026-11-22, both sides reading the same published data, `generated_at` of that day, 534 advisories in the catalogue: the prototype at https://vaadin.github.io/cve-status/ signed in through its client side gate with the customer account the person gave, asked through `#advisories` and `#advisories?verdict=<word>` for each verdict, and this application in development mode on live data, through `/advisories` and `/advisories?verdict=<word>`. Both at 1920 by 1080 and at 390 by 844. Screenshots: `prototype-advisories.png` and `prototype-advisories-390.png` for the prototype, `app-advisories-before.png` and `app-advisories-390-before.png` for the application before this change, `app-advisories.png` and `app-advisories-390.png` after it.
 
 The comparison was written before anything was changed. The Action column is one of: move, add, transcribe wording, keep as app extra, data not published. A row whose two sides already agree says so.
 
@@ -20,7 +20,7 @@ The comparison was written before anything was changed. The Action column is one
 | Verdict: "affects you" in a red chip, "not on a current release" in a grey chip, every other verdict in bold words | Every verdict in the same badge | Move: the risk verdict in the error badge and the others in the plain badge, as the home page's recent rows since D-172, D-194 |
 | A `?verdict` naming a verdict no row carries: an empty list and "No advisory carries that verdict today." | Ignored, everything shown, no pill active, D-84 | Keep as app extra: D-84 confirmed, a filter with no pill leaves no way back, D-193 |
 | A row opens `#cve/<id>` | A row opens `/cve/<id>` | None, already equal |
-| No context menu, no ask box | The `GridContextMenu` with copy, the record and the ask, D-85 to D-87; the Grid AI ask for the team role, D-140 | Keep as app extras, in their places: the menu on the rows, the ask box between the pills and the total line, D-193 |
+| No context menu | The `GridContextMenu` with copy, the record and the ask, D-85 to D-87 | Keep as app extra, in its place: the menu on the rows, D-193 |
 
 ## Each verdict filter
 

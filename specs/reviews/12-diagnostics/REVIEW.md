@@ -1,6 +1,6 @@
 # Review: diagnostics, epic 12
 
-Screen: `new-diagnostics.png`, the whole page at 1920 by 1080 in development mode, signed in as the team, right after the application started, with one recorded assistant exchange typed into the drawer. There is no reference: neither JavaScript page has a diagnostics view, so the comparison is with what the team would otherwise do, which is read the server log.
+Screen: `new-diagnostics.png`, the whole page at 1920 by 1080 in development mode, signed in as the team, right after the application started. There is no reference: neither JavaScript page has a diagnostics view, so the comparison is with what the team would otherwise do, which is read the server log.
 
 ## The support engineer
 
@@ -12,7 +12,6 @@ The view is internal and for the team, so the support engineer meets it only as 
 - The routes are templates, `/findings/release/:line/:version`, in Flow's own syntax. Useful for counting, unfamiliar to somebody who knows the address bar.
 - The handler names, `UidlRequestHandler`, `IndexHtmlRequestHandler`, are Flow class names. They are what a developer wants and mean nothing to anybody else.
 - The policy tail shows the raw JSON a browser sent, which is exactly what is needed to act on it, and nothing else.
-- The assistant tail shows the tool result in full, up to 2000 characters, on one table row. With 50 rows that is a long page.
 - Times are UTC everywhere except the browser time, which is in the reader's zone by design. The column headings say UTC.
 
 ## The pedantic analyst
@@ -30,7 +29,7 @@ The view is internal and for the team, so the support engineer meets it only as 
 
 ### Critical
 
-- Fixed during the review: in the first production jar, `/diagnostics` opened without its shell, `vaadin-app-layout`, `vaadin-side-nav` and `vaadin-message-list` undefined and a `setItems` TypeError, because the build reused a production bundle that predates the route. A rebuilt bundle renders it whole with no console error. Draft 23b, flow#26338.
+- Fixed during the review: in the first production jar, `/diagnostics` opened without its shell, `vaadin-app-layout` and `vaadin-side-nav` undefined and a `setItems` TypeError, because the build reused a production bundle that predates the route. A rebuilt bundle renders it whole with no console error. Draft 23b, flow#26338.
 
 ### Major
 
@@ -42,7 +41,6 @@ The view is internal and for the team, so the support engineer meets it only as 
 - The total row of the navigations has no mean and no longest, so its bottom border stops two columns short. Fixed on 2026-11-24: the mean is weighted by navigations and the longest is the largest of every route.
 - The navigations panel leaves an empty block below it when the requests column is taller.
 - Handler kinds and route templates are developer names, not words.
-- The assistant tail rows can be very tall with a full tool result.
 - The viewport follows a resize of the window; the screen size, pixel ratio and time zone are read once when the view opens and do not follow a move to another monitor.
 
 ## Deliberate
