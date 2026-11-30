@@ -58,6 +58,7 @@ The layout follows the prototype, compared past its gate on 2026-11-22 in `specs
 ### AC1: The lookup keeps state
 - [x] Switching tabs keeps the version and the ids
 - [x] Navigating to an answer and back keeps them too
+- [x] The browser's Back to the home page shows the tab the home page was left on, D-289
 - [x] Escape in a full field clears it and navigates home
 
 ### AC2: Input is cleaned
@@ -96,6 +97,7 @@ The layout follows the prototype, compared past its gate on 2026-11-22 in `specs
 | HOM-11 | Home under By version | Choosing By CVE, then Upload scanner report | Neither tab shows the cards, Recently reviewed or the pointer | browserless | `HomeBrowserlessTest` |
 | HOM-12 | `Vaadin 24.9.20` typed | Enter | The route is `/version/24.9.20` | browserless | `LookupBrowserlessTest` |
 | HOM-13 | A list with no id in it | Check | Nothing is asked and the line says there is no id | browserless | `LookupBrowserlessTest` |
+| HOM-14 | Home under By version, an advisory opened from it | The browser's Back | Home under By version with its parts, the ids kept in their field; left on By CVE, Back shows By CVE | browserless | `LookupBrowserlessTest` |
 
 ## Still open
 

@@ -40,6 +40,7 @@ import com.vaadin.flow.js.JsDefinition;
 import com.vaadin.flow.js.JsExpression;
 import com.vaadin.flow.js.JsSnippets;
 import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.NavigationTrigger;
 import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.server.streams.UploadEvent;
 import com.vaadin.flow.signals.Signal;
@@ -134,6 +135,8 @@ public final class Lookup extends Composite<Div> {
     private final ValueSignal<String> note = new ValueSignal<>("");
     /** Whether an answer, and not the home page, is under the lookup. */
     private boolean answering;
+    /** The tab the home page was left on, which Back to it shows again, D-289. */
+    private LookupState.Tab homeTab = LookupState.Tab.VERSION;
 
     Lookup(LookupState state, SecurityDataService data, DataRefreshSignal refresh, ScanState scan) {
         this.state = state;
@@ -572,7 +575,13 @@ public final class Lookup extends Composite<Div> {
         }
         var parameters = navigation.getRouteParameters();
         var target = chain.get(0);
+        if (!answering) {
+            homeTab = state.tab().peek();
+        }
         answering = !(target instanceof HomeView);
+        if (!answering && navigation.getLocationChangeEvent().getTrigger() == NavigationTrigger.HISTORY) {
+            state.tab().set(homeTab);
+        }
         scanVersion.set(target instanceof ScanView ? parameters.get(ScanView.VERSION).orElse("") : "");
         if (target instanceof VersionView) {
             parameters.get(VersionView.VERSION).ifPresent(asked -> {

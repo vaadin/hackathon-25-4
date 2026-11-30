@@ -29,6 +29,8 @@ import com.vaadin.flow.internal.JacksonUtils;
 import com.vaadin.flow.internal.nodefeature.ElementListenerMap;
 import com.vaadin.flow.internal.nodefeature.ElementPropertyMap;
 import com.vaadin.flow.internal.nodefeature.PropertyChangeDeniedException;
+import com.vaadin.flow.router.Location;
+import com.vaadin.flow.router.NavigationTrigger;
 import com.vaadin.flow.shared.JsonConstants;
 
 /**
@@ -164,6 +166,33 @@ class LookupBrowserlessTest extends SpringBrowserlessTest {
         navigate(HomeView.class);
 
         assertThat(versionField().getValue()).isEqualTo("24.9.20");
+    }
+
+    // HOM-14, D-289
+    @Test
+    void back_from_an_advisory_opened_on_home_shows_by_version_again() {
+        navigate(HomeView.class);
+        navigate("cve/CVE-2026-45292", CveView.class);
+        assertThat(test(tabs()).isSelected(1)).isTrue();
+
+        back();
+
+        assertThat(getCurrentView()).isInstanceOf(HomeView.class);
+        assertThat(test(tabs()).isSelected(0)).isTrue();
+        assertThat(idsField().getValue()).isEqualTo("CVE-2026-45292");
+    }
+
+    // HOM-14, D-289, the control: Back to a home left on By CVE stays on By CVE
+    @Test
+    void back_from_an_advisory_asked_on_the_ids_tab_shows_the_ids_tab() {
+        navigate(HomeView.class);
+        test(tabs()).select(1);
+        test(idsField()).setValue("CVE-2026-45292");
+        test(check()).click();
+
+        back();
+
+        assertThat(test(tabs()).isSelected(1)).isTrue();
     }
 
     // AC1, the session keeps the question for a second window too
@@ -373,6 +402,12 @@ class LookupBrowserlessTest extends SpringBrowserlessTest {
     }
 
     /** Text arriving in the version field before it is committed, as the browser reports it. */
+    /** The browser's Back to the home page, which the router hears as a history navigation. */
+    private static void back() {
+        var ui = UI.getCurrent();
+        ui.getInternals().getRouter().navigate(ui, new Location(""), NavigationTrigger.HISTORY);
+    }
+
     private void type(String text) {
         try {
             versionField().getElement().getNode().getFeature(ElementPropertyMap.class)
