@@ -66,6 +66,14 @@ public final class CveRules {
                 version.upgrade().map(VersionAnswer.Upgrade::remains).orElse(null)));
     }
 
+    /**
+     * Whether every route the catalogue knows for the advisory is the Spring
+     * Boot an application declares, so no Vaadin release moves it.
+     */
+    public static boolean onlyThroughSpringBoot(CveAnswer advisory) {
+        return !advisory.origins().isEmpty() && advisory.origins().stream().allMatch("spring-boot"::equals);
+    }
+
     /** Which answer the card gives. The reader's version outranks the catalogue. */
     public static State state(@Nullable CveAnswer advisory, @Nullable VersionAnswer version, Optional<Fix> fix) {
         if (advisory == null) {

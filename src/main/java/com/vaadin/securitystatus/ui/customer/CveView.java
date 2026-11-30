@@ -282,10 +282,11 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
 
     private Component verdictCard(CasesIndex index, Loaded answer, One one, CveRules.State state,
             Optional<CveRules.Fix> fix, List<VerdictFor> said) {
-        var box = css(new Section(), "verdict-card", "state-" + stateSlug(state));
+        boolean boot = theirsRisk(answer, one, state);
+        var box = css(new Section(), "verdict-card", "state-" + (boot ? "through_boot" : stateSlug(state)));
         Words words = words(answer, one, state, fix, said);
 
-        box.add(verdictState(stateIcon(state), words.word()), new H3(words.title()));
+        box.add(verdictState(boot ? VaadinIcon.INFO : stateIcon(state), words.word()), new H3(words.title()));
         if (!words.why().isEmpty()) {
             box.add(css(new Paragraph(String.join(" ", words.why())), "verdict-why"));
         }
@@ -372,9 +373,12 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
                 if (why.isEmpty()) {
                     why.add(getTranslation("cve.why.notAffected"));
                 }
-                // A risk verdict whose every route is the reader's own Spring Boot: said, after the answer, D-187.
+                // A risk verdict whose every route is the Spring Boot an application declares: said in the
+                // answer itself, as the line cards say it, D-187, D-287.
                 if (measured != null && measured.theirsRisk().contains(id)) {
                     why.add(getTranslation("cve.why.boot.theirs"));
+                    yield new Words(getTranslation("cve.line.word.boot"),
+                            getTranslation("cve.title.boot.theirs", id, version), why);
                 }
                 yield new Words(getTranslation("cve.word.notAffected"),
                         getTranslation("cve.title.notAffected", id, version), why);
@@ -386,6 +390,9 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
             }
             case NO_VERSION -> {
                 why.add(getTranslation(version.isBlank() ? "cve.why.measured" : "cve.why.measured.unmeasured"));
+                if (one.advisory() != null && CveRules.onlyThroughSpringBoot(one.advisory())) {
+                    why.add(getTranslation("cve.why.measured.boot"));
+                }
                 yield new Words(getTranslation("cve.word.measured"), getTranslation("cve.title.measured", id), why);
             }
             case UNKNOWN -> {
@@ -423,6 +430,12 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
         return button;
     }
 
+    /** Not affected through Vaadin, but a risk through the Spring Boot an application declares. */
+    private static boolean theirsRisk(Loaded answer, One one, CveRules.State state) {
+        return state == CveRules.State.NOT_AFFECTED && answer.measured() != null
+                && answer.measured().theirsRisk().contains(one.id());
+    }
+
     private static String stateSlug(CveRules.State state) {
         return switch (state) {
             case FIX -> "fix_available";
@@ -436,7 +449,9 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
     private static VaadinIcon stateIcon(CveRules.State state) {
         return switch (state) {
             // The glyph alone: the stylesheet draws the prototype's filled circle round it.
-            case FIX, NO_VERSION -> VaadinIcon.ARROW_UP;
+            case FIX -> VaadinIcon.ARROW_UP;
+            // Nothing to upgrade to until there is a version to answer for.
+            case NO_VERSION -> VaadinIcon.INFO;
             case AFFECTS, BOOT, DISCONTINUED -> VaadinIcon.EXCLAMATION;
             case TRIAGE, UNKNOWN -> VaadinIcon.QUESTION;
             case NOT_AFFECTED, FIXED, NOT_REPORTED -> VaadinIcon.CHECK;
@@ -450,12 +465,19 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
                 : answer.version().isBlank() ? "" : VersionNumber.of(answer.version()).line();
         var cards = css(new Div(), "cve-line-cards");
         for (CasesIndex.Line line : VersionRules.tableLines(index, readers, false)) {
-            cards.add(lineCard(advisory, line, line.line().equals(readers), fix));
+            boolean yours = line.line().equals(readers);
+            cards.add(lineCard(advisory, line, yours, yours ? answer.version() : "", fix));
         }
         return cards;
     }
 
-    private Component lineCard(CveAnswer advisory, CasesIndex.Line line, boolean yours, Optional<CveRules.Fix> fix) {
+    /**
+     * One line against this advisory. The card answers the same advisory for
+     * that line's release, or for the reader's own version on their line, so
+     * following it never leaves the advisory asked, D-287.
+     */
+    private Component lineCard(CveAnswer advisory, CasesIndex.Line line, boolean yours, String readersVersion,
+            Optional<CveRules.Fix> fix) {
         VersionNumber head = VersionRules.spokenFor(line);
         Optional<CveAnswer.Coverage> coverage = Optional.ofNullable(advisory.coverage().get(line.line()));
         Optional<String> status = coverage.flatMap(CveAnswer.Coverage::status);
@@ -464,12 +486,18 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
         Optional<VersionNumber> fixedIn = coverage.flatMap(CveAnswer.Coverage::fixedIn);
         Optional<VersionNumber> mineFixed = yours ? fix.map(CveRules.Fix::to) : Optional.empty();
 
+        // Reported here, but every route is the Spring Boot an application declares: no Vaadin release moves it.
+        boolean throughBoot = CveRules.onlyThroughSpringBoot(advisory) && (said.filter("risk"::equals).isPresent()
+                || said.isEmpty() && status.filter("affected"::equals).isPresent());
         String state;
         String word;
         if (mineFixed.isPresent()) {
             // The headline's answer, on the card beside it, D-64.
             state = "fix_available";
             word = getTranslation("cve.word.fix");
+        } else if (throughBoot) {
+            state = "through_boot";
+            word = getTranslation("cve.line.word.boot");
         } else if (said.filter("risk"::equals).isPresent()) {
             state = "unresolved";
             word = getTranslation("cve.word.affects");
@@ -494,7 +522,9 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
         }
 
         Optional<String> detail;
-        if (fixedIn.isPresent()) {
+        if (throughBoot) {
+            detail = Optional.of(getTranslation("cve.line.boot"));
+        } else if (fixedIn.isPresent()) {
             detail = Optional.of(getTranslation("cve.line.in", fixedIn.get().toString()));
         } else if (mineFixed.isPresent()) {
             detail = Optional.of(getTranslation("cve.line.in", mineFixed.get().toString()));
@@ -511,7 +541,8 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
             detail = Optional.empty();
         }
 
-        var card = css(new RouterLink(VersionView.class, new RouteParameters(VersionView.VERSION, head.toString())), "cve-line-card", "state-" + state);
+        String target = readersVersion.isBlank() ? head.toString() : readersVersion;
+        var card = css(new RouterLink(CveView.class, parameters(advisory.cve(), target)), "cve-line-card", "state-" + state);
         card.getElement().setAttribute("data-line", line.line());
         if (yours) {
             card.addClassName("yours");

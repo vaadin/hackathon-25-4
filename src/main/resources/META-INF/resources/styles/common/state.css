@@ -38,6 +38,17 @@
     --chip: var(--accent-chip);
 }
 
+/* Reported, but only through the Spring Boot an application declares: no Vaadin release moves it, D-287. */
+.state-through_boot {
+    --edge-style: solid;
+    --face: var(--boot-face);
+    --edge: var(--boot-edge);
+    --ink: var(--boot-ink);
+    --ink-deep: var(--boot-ink);
+    --mark: var(--status-fix);
+    --chip: var(--unjudged-chip);
+}
+
 .state-unmeasured {
     --face: var(--neutral-face);
     --edge: var(--edge-neutral);

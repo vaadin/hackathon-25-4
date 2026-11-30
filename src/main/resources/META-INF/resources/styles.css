@@ -59,6 +59,10 @@ html {
 
     --unjudged-chip: light-dark(#fff6e0, #2a2314);
 
+    --boot-face: light-dark(#fffaf0, #2a2314);
+    --boot-edge: light-dark(#ecd9a8, color-mix(in srgb, var(--status-fix) 30%, transparent));
+    --boot-ink: light-dark(#7a5200, var(--status-fix));
+
     --neutral-face: light-dark(#fafbfc, var(--vaadin-background-container));
 
     --r-card: 15px;

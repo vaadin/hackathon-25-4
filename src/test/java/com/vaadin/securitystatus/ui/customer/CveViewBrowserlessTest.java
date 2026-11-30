@@ -81,7 +81,8 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         Section card = card("CVE-2026-89407");
         assertThat(word(card)).isEqualTo("Measured");
         assertThat(title(card)).isEqualTo("CVE-2026-89407, across the versions we follow");
-        assertThat(why(card)).startsWith("Enter your version above and this answers for it.");
+        assertThat(why(card)).startsWith("Not answered for a version yet: enter yours above.");
+        assertThat(card.hasClassName("state-no_version")).isTrue();
         assertThat(find(Anchor.class, card).withClassName("verdict-action").exists()).isFalse();
         // Nothing to copy into a ticket until there is a version to answer for, P-10.
         assertThat(find(Button.class, card).withClassName("copy-answer").exists()).isFalse();
@@ -165,9 +166,29 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
                 "7.7 Not affected Measured on 7.7.56");
         assertThat(cards.stream().filter(card -> card.hasClassName("yours")).toList()).hasSize(1);
         assertThat(cards.get(2).hasClassName("yours")).isTrue();
-        assertThat(cards.get(2).getHref()).isEqualTo("version/24.9.26");
+        // Each card answers the same advisory for its line, the reader's for their own version, D-287.
+        assertThat(cards.get(2).getHref()).isEqualTo("cve/CVE-2026-89407/24.9.21");
+        assertThat(cards.get(0).getHref()).isEqualTo("cve/CVE-2026-89407/25.3.5");
         assertThat(cards.get(0).hasClassName("state-secure")).isTrue();
         assertThat(cards.get(1).hasClassName("state-unresolved")).isTrue();
+    }
+
+    // CVE-10, D-287: an advisory that only Spring Boot brings
+    @Test
+    void an_advisory_only_spring_boot_brings_says_so_on_the_card_and_on_its_lines() {
+        open("cve/CVE-2016-1000027");
+
+        Section card = card("CVE-2016-1000027");
+        assertThat(why(card)).endsWith("Where it is reported, it arrives through the Spring Boot an application"
+                + " declares, so the fix is a newer Spring Boot or a version property in the application's own pom;"
+                + " no Vaadin release moves it.");
+        List<RouterLink> boot = lineCards("CVE-2016-1000027").stream()
+                .filter(line -> line.hasClassName("state-through_boot")).toList();
+        assertThat(boot).extracting(this::text).containsExactly(
+                "23.6 Through Spring Boot No Vaadin release moves it",
+                "14.14 Through Spring Boot No Vaadin release moves it");
+        assertThat(boot).extracting(RouterLink::getHref).allMatch(href -> href.startsWith("cve/CVE-2016-1000027/"));
+        assertThat(lineCards("CVE-2016-1000027")).noneMatch(line -> line.hasClassName("state-unresolved"));
     }
 
     // CVE-07, AC3: two verdicts, each naming its coordinate, the difference marked
@@ -244,10 +265,10 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(title(card("CVE-2019-25028"))).isEqualTo("CVE-2019-25028 is not reported on 24.9.21");
     }
 
-    // D-187: a risk verdict whose every route is the reader's own Spring Boot does not affect them
-    // through Vaadin, as the prototype answers it, and the card says where the verdict lives.
+    // D-187, D-287: a risk verdict whose every route is the Spring Boot an application declares reaches the
+    // version only through Spring Boot, in the colour its line card has, and the card says where the fix lives.
     @Test
-    void a_risk_only_through_the_readers_spring_boot_does_not_affect_them() {
+    void a_risk_only_through_spring_boot_is_said_to_reach_the_version_only_through_it() {
         fixtures.cold();
         String version = "cases/v/24.9.21.json";
         fixtures.transport().replace(version,
@@ -256,9 +277,9 @@ class CveViewBrowserlessTest extends SpringBrowserlessTest {
         open("cve/CVE-2016-1000027/24.9.21");
 
         Section card = card("CVE-2016-1000027");
-        assertThat(card.hasClassName("state-secure")).isTrue();
-        assertThat(word(card)).isEqualTo("Not affected");
-        assertThat(title(card)).isEqualTo("CVE-2016-1000027 does not affect 24.9.21");
+        assertThat(card.hasClassName("state-through_boot")).isTrue();
+        assertThat(word(card)).isEqualTo("Through Spring Boot");
+        assertThat(title(card)).isEqualTo("CVE-2016-1000027 reaches 24.9.21 only through Spring Boot");
         assertThat(why(card)).endsWith("Every route to it comes from the Spring Boot the application declares, "
                 + "so the fix is a newer Spring Boot or a version property in the application's own pom; no Vaadin release moves it.");
     }
