@@ -829,6 +829,17 @@
     white-space: normal;
 }
 
+/* A route that reaches the package but lost the say on its version, struck through with the version it asked for, D-288. */
+.explorer-route-overridden {
+    display: block;
+    text-decoration: none;
+}
+
+.explorer-route-overridden .explorer-route {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
 .explorer-route-none {
     margin: 3px 0 0;
     font-size: 12px;

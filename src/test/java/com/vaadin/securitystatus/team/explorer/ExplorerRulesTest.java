@@ -12,6 +12,7 @@ import com.vaadin.securitystatus.data.FixturePages;
 import com.vaadin.securitystatus.data.VersionNumber;
 import com.vaadin.securitystatus.data.model.ExplorerFront.Finding;
 import com.vaadin.securitystatus.data.model.ExplorerFront;
+import com.vaadin.securitystatus.data.model.ExplorerVersion;
 
 /** The explorer's rules without components: the cap, the halves, the search and the registry. */
 class ExplorerRulesTest {
@@ -94,5 +95,22 @@ class ExplorerRulesTest {
         assertThat(ExplorerAnswer.asked("zzz", front).found()).isFalse();
         assertThat(ExplorerAnswer.asked("19.0", front).found()).isFalse();
         assertThat(ExplorerAnswer.asked("", front).kind()).isEqualTo(ExplorerAnswer.Kind.NONE);
+    }
+
+    // D-288
+    @Test
+    void only_a_route_whose_direct_declarer_lost_is_overridden() {
+        var declared = List.of(
+                new ExplorerVersion.Declared(Optional.of("collaboration-engine@5.3.2"), Optional.of("2.14.2"), true),
+                new ExplorerVersion.Declared(Optional.of("flow-server@23.6.18"), Optional.of("2.22.4"), false));
+        var won = new ExplorerVersion.Route(Optional.of("vaadin"),
+                List.of("vaadin@23.6.20", "collaboration-engine@5.3.2", "jackson-databind@2.14.2"));
+        var lost = new ExplorerVersion.Route(Optional.of("vaadin-spreadsheet-flow"),
+                List.of("vaadin-spreadsheet-flow@23.6.20", "flow-server@23.6.18", "jackson-databind@2.14.2"));
+
+        assertThat(ExplorerRules.overridden(won, declared)).isEmpty();
+        assertThat(ExplorerRules.overridden(lost, declared)).contains(new ExplorerRules.Overridden(
+                "flow-server@23.6.18", "2.22.4", Optional.of("collaboration-engine@5.3.2")));
+        assertThat(ExplorerRules.overridden(lost, List.of())).isEmpty();
     }
 }

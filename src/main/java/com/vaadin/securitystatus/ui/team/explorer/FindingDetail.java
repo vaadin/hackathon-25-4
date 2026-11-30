@@ -87,8 +87,12 @@ final class FindingDetail extends Composite<Div> {
         return css(new Div(label, body), "explorer-field", "field-" + name);
     }
 
+    /** One route as drawn: its steps, and who it lost to when its last hop's version was overridden. */
+    private record Path(String text, Optional<ExplorerRules.Overridden> overridden) {
+    }
+
     /** One package and the versions the shape being read resolves, with the routes to it. */
-    private record Coordinate(String name, List<String> paths) {
+    private record Coordinate(String name, List<Path> paths) {
     }
 
     /** Every coordinate of the finding, rule 6.4.16 and 6.4.20, in the shape the page reads. */
@@ -97,15 +101,23 @@ final class FindingDetail extends Composite<Div> {
         for (ExplorerVersion.PackageFinding coordinate : found.packages()) {
             List<String> versions = springOff ? coordinate.versionsWithoutSpring() : coordinate.versions();
             List<ExplorerVersion.Route> routes = springOff ? coordinate.routesWithoutSpring() : coordinate.routes();
+            List<ExplorerVersion.Declared> declared = springOff ? coordinate.declaredWithoutSpring() : coordinate.declared();
             if (springOff && versions.isEmpty() && routes.isEmpty()) {
                 continue;
             }
-            var paths = new ArrayList<String>();
+            var paths = new ArrayList<Path>();
             for (ExplorerVersion.Route route : routes) {
                 var steps = new ArrayList<String>();
                 route.entry().ifPresent(steps::add);
                 steps.addAll(route.steps());
-                paths.add(String.join(" › ", steps));
+                Optional<ExplorerRules.Overridden> overridden = ExplorerRules.overridden(route, declared);
+                // A route that lost names the version it asked for, not the one it was given, D-288.
+                overridden.ifPresent(lost -> {
+                    String last = steps.getLast();
+                    int at = last.lastIndexOf('@');
+                    steps.set(steps.size() - 1, (at > 0 ? last.substring(0, at) : last) + "@" + lost.asks());
+                });
+                paths.add(new Path(String.join(" › ", steps), overridden));
             }
             coordinates.add(new Coordinate(versions.isEmpty() ? coordinate.packageName()
                     : coordinate.packageName() + " " + String.join(", ", versions), paths));
@@ -127,8 +139,20 @@ final class FindingDetail extends Composite<Div> {
             if (coordinate.paths().isEmpty()) {
                 list.add(paragraph("explorer-route-none", getTranslation("explorer.finding.noRoute")));
             }
-            for (String path : coordinate.paths()) {
-                list.add(css(new Code(path), "explorer-route"));
+            for (Path path : coordinate.paths()) {
+                var code = css(new Code(path.text()), "explorer-route");
+                if (path.overridden().isEmpty()) {
+                    list.add(code);
+                    continue;
+                }
+                ExplorerRules.Overridden lost = path.overridden().get();
+                String says = lost.winner()
+                        .map(winner -> getTranslation("explorer.finding.overridden.by", lost.by(), lost.asks(), winner))
+                        .orElseGet(() -> getTranslation("explorer.finding.overridden", lost.by(), lost.asks()));
+                var struck = css(new Del(code), "explorer-route-overridden");
+                struck.getElement().setAttribute("aria-label", says);
+                Tooltip.forComponent(struck).setText(says);
+                list.add(struck);
             }
         }
         return Optional.of(list);

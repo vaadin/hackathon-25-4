@@ -16,6 +16,7 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.badge.Badge;
 import com.vaadin.flow.component.details.Details;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Code;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.NativeButton;
@@ -119,6 +120,26 @@ class ReleaseViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat($(Div.class).withClassName("explorer-finding").single().getElement().getTextRecursively())
                 .contains("OpenTelemetry Java SDK has Unbounded Memory Allocation",
                         "What Vaadin says", "Read the advisory");
+    }
+
+    // EXP-15, D-288: a route whose last hop lost the say on the version is struck, with the version it asked for
+    @Test
+    void a_route_that_lost_the_version_is_struck_through_with_what_it_asked_for() {
+        navigate("findings/release/24.9/24.9.21", ReleaseView.class);
+        if (!selection().off().peek().contains("vaadin-spring-boot-starter")) {
+            test(chip("vaadin-spring-boot-starter")).click();
+        }
+        listOf("CVE-2026-118259").rowOf("CVE-2026-118259").orElseThrow().setOpened(true);
+
+        var finding = $(Div.class).withClassName("explorer-finding").single();
+        var struck = $(Del.class, finding).withClassName("explorer-route-overridden").single();
+        assertThat(struck.getElement().getTextRecursively())
+                .isEqualTo("vaadin-testbench › vaadin-testbench@24.9.21 › selenium-remote-driver@4.46.0 › opentelemetry-api@1.64.0");
+        assertThat(struck.getElement().getAttribute("aria-label")).isEqualTo(
+                "selenium-remote-driver@4.46.0 asks 1.64.0 and is overridden by opentelemetry-sdk@1.62.0");
+        // The route that sets the version is drawn as before.
+        assertThat($(Code.class, finding).withClassName("explorer-route").all()).extracting(Code::getText)
+                .contains("observability-kit-starter › observability-kit-starter@3.2.1 › opentelemetry-sdk@1.62.0 › opentelemetry-api@1.62.0");
     }
 
     // REL-02

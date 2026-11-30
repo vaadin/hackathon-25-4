@@ -13,6 +13,7 @@ import com.vaadin.securitystatus.data.VersionNumber;
 import com.vaadin.securitystatus.data.model.ExplorerFront.Finding;
 import com.vaadin.securitystatus.data.model.ExplorerFront.Line;
 import com.vaadin.securitystatus.data.model.ExplorerFront;
+import com.vaadin.securitystatus.data.model.ExplorerVersion;
 
 /**
  * The questions the explorer and the release page share, answered without
@@ -180,6 +181,33 @@ public final class ExplorerRules {
     public static Optional<VersionNumber> fullVersion(String query) {
         var matcher = FULL_VERSION.matcher(query.strip());
         return matcher.matches() ? Optional.of(VersionNumber.of(matcher.group(1))) : Optional.empty();
+    }
+
+    /**
+     * A route whose last hop asked for another version of the package and lost
+     * to {@code winner}, when the record names who won: it reaches the
+     * resolved copy but does not decide its version, D-288.
+     */
+    public record Overridden(String by, String asks, Optional<String> winner) {
+    }
+
+    /**
+     * Whether the step right before the package is a declaration the record
+     * says did not win. Only the direct declarer counts: that is the one whose
+     * request resolution weighed.
+     */
+    public static Optional<Overridden> overridden(ExplorerVersion.Route route, List<ExplorerVersion.Declared> declared) {
+        List<String> steps = route.steps();
+        if (steps.size() < 2) {
+            return Optional.empty();
+        }
+        String parent = steps.get(steps.size() - 2);
+        Optional<String> winner = declared.stream().filter(one -> Boolean.TRUE.equals(one.won()))
+                .map(ExplorerVersion.Declared::by).flatMap(Optional::stream).findFirst();
+        return declared.stream()
+                .filter(one -> Boolean.FALSE.equals(one.won()) && one.by().filter(parent::equals).isPresent())
+                .flatMap(one -> one.version().stream()).findFirst()
+                .map(asks -> new Overridden(parent, asks, winner));
     }
 
     /** How much of a field shows before "more", the prototype's figure. */
