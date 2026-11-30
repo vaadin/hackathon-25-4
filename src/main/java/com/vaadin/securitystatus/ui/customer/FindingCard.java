@@ -47,7 +47,7 @@ final class FindingCard extends Composite<Div> {
         card.addClassName("finding-card");
         card.getElement().setAttribute("data-advisory", advisory);
 
-        List<VerdictFor> said = VersionRules.verdictsFor(answer, advisory);
+        List<VerdictFor> said = VersionRules.standing(VersionRules.verdictsFor(answer, advisory));
         Optional<CasesIndex.AdvisoryCatalogEntry> entry = index.advisory(advisory);
 
         var head = css(new Div(AnswerParts.advisoryLink(advisory, answer.version().toString(), "finding-id")), "finding-head");
@@ -57,12 +57,18 @@ final class FindingCard extends Composite<Div> {
                 ? "version.finding.vulnerable.workaround" : "version.finding.vulnerable")), "status-chip", "state-unresolved");
         head.add(vulnerable);
         card.add(head);
+        onlyWith(entry, said).ifPresent(card::add);
 
         for (VerdictFor one : said) {
             var route = css(new Div(), "finding-route");
             if (said.size() > 1 && !one.packages().isEmpty()) {
                 var through = css(new Paragraph(getTranslation("version.finding.through", String.join(", ", one.packages()))), "finding-through");
                 route.add(through);
+            }
+            // Inside the red card the layers sit at the foot, so who is exposed is said here too, D-286.
+            if (!layered) {
+                one.assessment().impact().ifPresent(text -> route.add(
+                        css(pair(getTranslation("version.layer.exploited"), new Markdown(text)), "finding-impact")));
             }
             doAndFix(one.assessment()).ifPresent(route::add);
             if (route.getComponentCount() > 0) {
@@ -91,6 +97,23 @@ final class FindingCard extends Composite<Div> {
             case "upstream" -> Optional.of("version.finding.owner.dependency");
             default -> Optional.empty();
         };
+    }
+
+    /**
+     * Which modules bring the finding, when only some applications carry it:
+     * the modules the catalogue names and the packages the standing verdicts
+     * were written for, D-286.
+     */
+    private Optional<Component> onlyWith(Optional<CasesIndex.AdvisoryCatalogEntry> entry, List<VerdictFor> said) {
+        List<String> modules = VersionRules.onlyWith(entry.map(CasesIndex.AdvisoryCatalogEntry::modules).orElse(List.of()));
+        if (modules.isEmpty()) {
+            return Optional.empty();
+        }
+        List<String> packages = said.stream().flatMap(one -> one.packages().stream()).distinct().toList();
+        String text = packages.isEmpty()
+                ? getTranslation("version.finding.only", String.join(", ", modules))
+                : getTranslation("version.finding.only.brings", String.join(", ", modules), String.join(", ", packages));
+        return Optional.of(css(new Paragraph(text), "finding-only"));
     }
 
     /** The two columns the design draws: what to do now, and what the fix waits on. Absent ones are left out. */
@@ -138,7 +161,7 @@ final class FindingCard extends Composite<Div> {
         Layers(VersionAnswer answer, CasesIndex index, String advisory, List<VerdictFor> said,
                 Optional<CasesIndex.AdvisoryCatalogEntry> entry, boolean open) {
             getContent().addClassName("finding-layers");
-            Optional<Assessment> first = said.stream().findFirst().map(VerdictFor::assessment);
+            Optional<Assessment> first = VersionRules.standing(said).stream().findFirst().map(VerdictFor::assessment);
 
             var meansBody = pairs();
             first.flatMap(Assessment::impact)

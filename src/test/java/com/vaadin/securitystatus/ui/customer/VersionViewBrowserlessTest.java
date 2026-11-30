@@ -198,6 +198,28 @@ class VersionViewBrowserlessTest extends SpringBrowserlessTest {
         assertThat(find(Details.class, slot("version-details")).all()).isNotEmpty();
     }
 
+    // VER-13
+    @Test
+    void a_finding_speaks_of_its_risk_package_and_of_the_modules_that_bring_it() {
+        open("24.4.28");
+
+        FindingCard poi = find(FindingCard.class, slot("version-nofix")).all().stream()
+                .filter(one -> one.advisory().equals("CVE-2025-31672")).findFirst().orElseThrow();
+        assertThat(texts(poi, Paragraph.class)).contains(
+                "Only an application that uses vaadin-spreadsheet-flow is exposed: it brings org.apache.poi:poi-ooxml.")
+                .noneMatch(text -> text.startsWith("Through "));
+        assertThat(find(Markdown.class, poi).all()).extracting(Markdown::getContent)
+                .noneMatch(text -> text.startsWith("None through this coordinate"))
+                .anyMatch(text -> text.startsWith("None unless a Vaadin 24.4 application opens an xlsx"));
+
+        open("24.7.19");
+
+        FindingCard inside = find(FindingCard.class, card()).single();
+        assertThat(texts(inside, Paragraph.class)).anyMatch(text -> text.startsWith("Only an application that uses "));
+        assertThat(find(H4.class, inside).all()).extracting(H4::getText)
+                .containsSubsequence("Can a deployed application be exploited?", "Do this now");
+    }
+
     // AC1: the secure move never leaves the major and names the minor when it leaves the line
     @Test
     void the_secure_move_stays_in_the_major_and_names_the_minor_it_leaves() {

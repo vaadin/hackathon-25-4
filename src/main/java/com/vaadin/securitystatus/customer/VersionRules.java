@@ -131,6 +131,29 @@ public final class VersionRules {
         return said;
     }
 
+    /**
+     * The verdicts that keep an advisory a risk: when one package of it is a
+     * risk and another was ruled out, the reader is told about the first only,
+     * D-286.
+     */
+    public static List<VerdictFor> standing(List<VerdictFor> said) {
+        List<VerdictFor> risks = said.stream()
+                .filter(one -> one.assessment().applicability().filter("risk"::equals).isPresent()).toList();
+        return risks.isEmpty() ? said : risks;
+    }
+
+    /** The platform artifact every Vaadin application declares, so a module list naming it reaches everyone. */
+    static final String PLATFORM_MODULE = "vaadin";
+
+    /**
+     * The modules an advisory needs when it reaches only the applications that
+     * use them, empty when it reaches every application or the data names
+     * none, D-286.
+     */
+    public static List<String> onlyWith(List<String> modules) {
+        return modules.contains(PLATFORM_MODULE) ? List.of() : modules;
+    }
+
     /** Whether any verdict on this advisory offers a workaround. */
     public static boolean hasWorkaround(List<VerdictFor> said) {
         return said.stream().anyMatch(one -> one.assessment().workaround().isPresent());

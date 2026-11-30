@@ -172,6 +172,7 @@
 }
 
 .finding-through,
+.finding-only,
 .layer-note,
 .case-screen,
 .case-needs {
@@ -431,4 +432,9 @@
 .version-view :is(.section-tip, .boot-note) code {
     font-size: 0.875em;
     overflow-wrap: anywhere;
+}
+
+/* Who is exposed, in the red card whose layers sit at the foot, D-286. */
+.finding-impact {
+    margin-block-end: 0.75rem;
 }
