@@ -134,6 +134,14 @@ async function customer(page) {
   await clickVisibly(page, page.locator('vaadin-button:has-text("Close")'));
   await beat(GLANCE);
 
+  await goto(page, '/cve/CVE-2016-1000027', 'An advisory only Spring Boot brings, asked with no version');
+  await beat(READ);
+  await page.mouse.wheel(0, 300);
+  // The fixtures carry no document for 23.6.19, so the card is shown and not followed.
+  await page.mouse.move(700, 620, { steps: 24 });
+  await say(page, 'Its lines read amber, through Spring Boot: no Vaadin release moves it');
+  await beat(READ + 800);
+
   await goto(page, '/version/24.4.28', 'A release with nothing to upgrade to says so, and offers the way out');
   await beat(READ);
   await say(page, 'Light and dark, decided before the first paint');
@@ -166,6 +174,27 @@ async function team(page) {
   await beat(READ + 1000);
   await page.mouse.wheel(0, 600);
   await beat(READ);
+
+  await goto(page, '/findings/release/24.9/24.9.21', 'One release, read as an application without Spring');
+  await beat(GLANCE);
+  const starter = page.locator('button.explorer-chip[data-product="vaadin-spring-boot-starter"]');
+  if ((await starter.getAttribute('aria-checked')) !== 'false') {
+    await clickVisibly(page, starter);
+    await beat(GLANCE);
+  }
+  await page.evaluate((id) => {
+    const row = document.querySelector(`vaadin-details.explorer-finding-row[data-cve="${id}"]`);
+    for (let up = row.parentElement; up; up = up.parentElement) {
+      if (up.tagName === 'VAADIN-DETAILS') {
+        up.opened = true;
+      }
+    }
+  }, 'CVE-2026-118259');
+  await clickVisibly(page, page.locator('vaadin-details.explorer-finding-row[data-cve="CVE-2026-118259"] vaadin-details-summary'));
+  await page.waitForSelector('.explorer-finding');
+  await page.locator('.explorer-routes').evaluate((routes) => routes.scrollIntoView({ block: 'center' }));
+  await say(page, 'A route that lost the say on the version is struck, with the version it asked for');
+  await beat(READ + 1200);
 
   await goto(page, '/findings/workbench', 'The verdict queue, ranked by what one verdict would close');
   await beat(READ);

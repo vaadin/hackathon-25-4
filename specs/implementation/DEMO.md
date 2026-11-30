@@ -36,6 +36,8 @@ The fixtures were published at `generated_at` 2026-11-21T10:13:39Z, so the chip 
 | Discontinued product | `/cve/CVE-2026-8763/24.9.21` | Affects you, only through control-center-starter, which no Vaadin release moves |
 | Scanner false positive | `/cve/CVE-2021-33604/24.9.21` | Does not affect you |
 | Not reported on this release | `/cve/CVE-2019-25028/24.9.21` | Does not affect you, not reported on 24.9.21 |
+| Only through Spring Boot | `/cve/CVE-2016-1000027` | Measured, with the Spring Boot sentence; 23.6 and 14.14 read "Through Spring Boot" in amber, D-287 |
+| A route that lost the version | `/findings/release/24.9/24.9.21`, vaadin-spring-boot-starter off, CVE-2026-118259 opened | The route through selenium-remote-driver struck, ending at opentelemetry-api@1.64.0, D-288 |
 | A scanner report | `src/test/resources/scan/osv-scanner.json` on the report tab | One upgrade clears 1 of your 6 open findings: 3 already secure, 1 fix available, 5 unresolved |
 | The catalogue | `/advisories` | All 535, with a pill per verdict |
 | A release in full | `/findings/release/24.9/24.9.21` | The explorer's series row for that release, opened, with its own products panel: "Updating to 24.9.26 removes 18 of these", the Spring Boot paragraph, the files |

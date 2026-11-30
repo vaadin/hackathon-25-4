@@ -28,6 +28,30 @@ async function signIn(page, who) {
   await page.waitForURL((url) => !url.pathname.includes('/login'));
 }
 
+/** The release reads its measurement without Spring when the starter's chip is off. */
+async function springOff(page) {
+  const chip = page.locator('button.explorer-chip[data-product="vaadin-spring-boot-starter"]');
+  if ((await chip.getAttribute('aria-checked')) !== 'false') {
+    await chip.click();
+    await settle();
+  }
+}
+
+/** Opens the groups that hold the finding, then the finding itself. */
+async function openFinding(page, cve) {
+  await page.evaluate((id) => {
+    const row = document.querySelector(`vaadin-details.explorer-finding-row[data-cve="${id}"]`);
+    for (let up = row.parentElement; up; up = up.parentElement) {
+      if (up.tagName === 'VAADIN-DETAILS') {
+        up.opened = true;
+      }
+    }
+  }, cve);
+  await page.locator(`vaadin-details.explorer-finding-row[data-cve="${cve}"] vaadin-details-summary`).click();
+  await page.waitForSelector('.explorer-finding');
+  await settle();
+}
+
 /** The still is clean. Its caption goes under it, in a band band.mjs adds, so it covers nothing. */
 async function shoot(page, file, caption, { full = false } = {}) {
   await page.evaluate(() => {
@@ -76,6 +100,13 @@ const customerShots = [
     await page.waitForSelector('vaadin-pdf-viewer', { timeout: 20000 }).catch(() => {});
     await settle(1500);
   }],
+  ['C8-cve-spring-boot.png', 'An advisory only Spring Boot brings: amber on its lines, never red',
+    async (page) => {
+      await page.goto(`${BASE}/cve/CVE-2016-1000027`);
+      await settle();
+      await page.mouse.wheel(0, 300);
+      await settle(400);
+    }],
   ['C7-version-dark.png', 'Light and dark, decided before the first paint', async (page) => {
     await page.goto(`${BASE}/version/24.4.28`);
     await settle();
@@ -99,6 +130,15 @@ const teamShots = [
     async (page) => {
       await page.goto(`${BASE}/findings?open=24.9`);
       await settle(1200);
+    }],
+  ['T6-route-overridden.png', 'A route that lost the say on the version, struck with the version it asked for',
+    async (page) => {
+      await page.goto(`${BASE}/findings/release/24.9/24.9.21`);
+      await settle();
+      await springOff(page);
+      await openFinding(page, 'CVE-2026-118259');
+      await page.locator('.explorer-routes').evaluate((routes) => routes.scrollIntoView({ block: 'center' }));
+      await settle(400);
     }],
   ['T3-release.png', 'One release in full, with the files a machine can read', async (page) => {
     await page.goto(`${BASE}/findings/release/25.3/25.3.5`);

@@ -47,6 +47,10 @@ Sign in as `guest`, on a card that stands alone, outside the application's frame
 
 ![Five advisories answered at once](demo/screenshots/C4-cve-five-states.webp)
 
+An advisory that only Spring Boot brings reads amber on the lines that report it, never the red of a Vaadin finding, because no Vaadin release moves it. Each line card opens the same advisory answered for that release, D-287.
+
+![An advisory only Spring Boot brings](demo/screenshots/C8-cve-spring-boot.webp)
+
 **Upload the report your scanner produced.** CycloneDX, OWASP Dependency-Check, osv-scanner or bomber. The server reads it, never stores it, and answers with what one upgrade would clear and who has to move on the rest: Vaadin, Spring Boot, the library, or you. The triage leaves as a CSV or as a PDF you can preview first.
 
 ![A scanner report, triaged](demo/screenshots/C5-scan-triage.webp)
@@ -57,7 +61,9 @@ Sign in as `team`. Four more pages appear.
 
 ![The findings explorer](demo/screenshots/T1-explorer.webp)
 
-**`/findings`** is the map: every maintained line, with the Vaadin and the Spring Boot half of each kept apart, and a filter that narrows everything to the products an application actually declares. What you turn off is written into the address, so a narrowed view can be sent to somebody.
+**`/findings`** is the map: every maintained line, with the Vaadin and the Spring Boot half of each kept apart, and a filter that narrows everything to the products an application actually declares. What you turn off is written into the address, so a narrowed view can be sent to somebody. An opened finding lists every route the package arrives by; a route whose last hop asked for another version and lost is struck through, ending at the version it asked for, so it does not read as a second place to fix, D-288.
+
+![A route that lost the say on the version](demo/screenshots/T6-route-overridden.webp)
 
 **`/findings/workbench`** is where the work is decided. The queue is one row per package, ranked by how much a single verdict would close. A package that already carries verdicts opens with the form filled from the newest of them, D-278. The YAML follows the typing, and nothing is saved, and nothing reaches GitHub, until a person presses the button.
 
@@ -69,7 +75,7 @@ A scanner report dropped in, read on the server, and answered:
 
 ![A scanner report uploaded and triaged](demo/video/scan-triage.gif)
 
-That is the moment worth seeing. The whole of each walk is a video, which GitHub will not play inside this page and offers as a download: [the customer half](demo/video/customer.mp4), 1:08, and [the team half](demo/video/team.mp4), 0:51.
+That is the moment worth seeing. The whole of each walk is a video, which GitHub will not play inside this page and offers as a download: [the customer half](demo/video/customer.mp4), 1:16, and [the team half](demo/video/team.mp4), 1:00.
 
 All of it is made by the two scripts in `demo/`, against the committed fixtures rather than live data, so every number is the same on every run, and neither of them presses anything that writes.
 
