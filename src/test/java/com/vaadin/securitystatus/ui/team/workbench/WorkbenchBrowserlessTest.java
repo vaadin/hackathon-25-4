@@ -196,16 +196,22 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
         assertThat(text("workbench-acknowledged")).endsWith("We could not read the list of 8.32, 7.7, so nothing "
                 + "is claimed about them.");
         // The advisories as ticks, each with what is known of it, and the verdicts the package carries.
-        List<Checkbox> ticks = $(Checkbox.class,
-                row).withClassName("workbench-pick-box").all();
+        // The row holds the button that opens the form, D-293; the form in its dialog holds the rest.
+        // It reads Edit, D-294: the package already carries verdicts, so the form opens on one of them.
+        assertThat($(Button.class, row).withClassName("workbench-compose-open").single().getText())
+                .isEqualTo("Edit the verdict");
+        assertThat($(Button.class, row).withClassName("workbench-save").exists()).isFalse();
+        view.compose();
+        List<Checkbox> ticks = $(Checkbox.class).withClassName("workbench-pick-box").all();
         assertThat(ticks).hasSize(61);
-        assertThat($(Button.class, row).withClassName("workbench-reuse-chip").all()).hasSize(17);
-        assertThat($(Button.class, row).withClassName("workbench-save").exists()).isTrue();
+        assertThat($(Button.class).withClassName("workbench-reuse-chip").all()).hasSize(17);
+        assertThat($(H2.class).withClassName("workbench-composing").single().getText())
+                .contains("tomcat-embed-core");
 
         // One row at a time: opening another moves the form there.
         view.open("highcharts");
         assertThat(row.isOpened()).isFalse();
-        assertThat($(Button.class, view.row("highcharts")).withClassName("workbench-save").exists()).isTrue();
+        assertThat($(Button.class, view.row("highcharts")).withClassName("workbench-compose-open").exists()).isTrue();
         assertThat(text("workbench-acknowledged")).startsWith("Already in the check list of 25.4 (5 of 7), 25.3 (5 of 7)");
         assertThat($(Div.class, view.row("highcharts"))
                 .withClassName("workbench-evidence").single().getElement().getTextRecursively())
@@ -216,7 +222,7 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
     @Test
     void the_ticks_write_the_advisories_and_follow_them() {
         WorkbenchView view = navigate(WorkbenchView.class);
-        view.open("highcharts");
+        select(view, "highcharts");
         List<Checkbox> ticks = $(Checkbox.class)
                 .withClassName("workbench-pick-box").all();
         String first = ticks.getFirst().getLabel();
@@ -235,7 +241,7 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
     void a_package_with_one_verdict_arrives_filled_from_it() {
         WorkbenchView view = navigate(WorkbenchView.class);
 
-        view.open("com.vaadin:vaadin-swing-kit-flow");
+        select(view, "com.vaadin:vaadin-swing-kit-flow");
 
         Map<String, HasValue<?, ?>> fields = view.form().fields();
         assertThat(fields.get("supersedes").getValue()).isEqualTo("maven-com-vaadin-vaadin-swing-kit-flow");
@@ -252,7 +258,7 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
     void a_package_with_several_verdicts_arrives_filled_from_the_newest() {
         WorkbenchView view = navigate(WorkbenchView.class);
 
-        view.open("org.apache.commons:commons-lang3");
+        select(view, "org.apache.commons:commons-lang3");
 
         assertThat(view.form().fields().get("supersedes").getValue())
                 .isEqualTo("maven-org-apache-commons-commons-lang3-7-8-build");
@@ -261,7 +267,7 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
 
         // The 7 and 8 verdict is the newest, but on 24.9 it is the 24.9 one that speaks.
         view = navigate("findings/workbench?series=24.9", WorkbenchView.class);
-        view.open("org.apache.commons:commons-lang3");
+        select(view, "org.apache.commons:commons-lang3");
 
         assertThat(view.form().fields().get("supersedes").getValue())
                 .isEqualTo("maven-org-apache-commons-commons-lang3-classutils-recursion-24-9-up");
@@ -579,8 +585,10 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
         return false;
     }
 
+    /** A row opened and its Write a verdict pressed, D-293. */
     private void select(WorkbenchView view, String name) {
         view.open(name);
+        view.compose();
     }
 
     private void type(WorkbenchView view, String property, String text) {
@@ -588,12 +596,16 @@ class WorkbenchBrowserlessTest extends SpringBrowserlessTest {
     }
 
     static void typeInto(WorkbenchView view, String property, String text) {
+        view.compose();
         @SuppressWarnings("unchecked")
         HasValue<?, String> field = (HasValue<?, String>) view.form().fields().get(property);
         field.setValue(text);
     }
 
     private void choose(WorkbenchView view, String property, String word) {
+        view.compose();
+        // The dialog attaches its content on the round trip that opens it.
+        roundTrip();
         @SuppressWarnings("unchecked")
         Select<String> select = (Select<String>) view.form().fields().get(property);
         test(select).selectItem(select.getItemLabelGenerator().apply(word));

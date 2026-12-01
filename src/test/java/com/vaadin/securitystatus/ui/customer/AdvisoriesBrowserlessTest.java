@@ -144,7 +144,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
                 .isEqualTo("150 of 535 advisories shown: real risk");
         // The All pill takes the filter away.
         assertThat(pills().get(0).getHref()).isEqualTo("advisories");
-        assertThat(text(pills().get(0))).isEqualTo("All535");
+        assertThat(text(pills().get(0))).isEqualTo("all535");
     }
 
     // AC1: one pill per verdict present, in the prototype's order, counts as each would show, D-192.
@@ -154,7 +154,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
         navigate(AdvisoriesView.class);
 
         assertThat(pills()).extracting(pill -> pill.getText() + " " + $(Span.class, pill).single().getText())
-                .containsExactly("All 535", "real risk 150", "used only in specific configurations 114",
+                .containsExactly("all 535", "real risk 150", "only in some setups 114",
                         "used, no risk 74", "not used by Vaadin 32", "scanner false positive 38",
                         "already fixed in a release 5", "not on a current release 122");
     }
@@ -169,7 +169,7 @@ class AdvisoriesBrowserlessTest extends AdvisoriesTesting {
                 || row.origins().stream().anyMatch(name -> name.contains("jackson")));
         assertThat(matching()).isEqualTo(rows.size() + " advisories of 535 match JACKSON.");
         // The words narrow the list only: the pills and the line above them still count without them.
-        assertThat(text(pills().get(0))).isEqualTo("All535");
+        assertThat(text(pills().get(0))).isEqualTo("all535");
         assertThat($(Paragraph.class).withClassName("advisories-total").single().getText())
                 .isEqualTo("535 advisories, worst first");
         // The pills keep the words.

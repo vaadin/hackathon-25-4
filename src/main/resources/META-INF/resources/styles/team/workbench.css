@@ -201,29 +201,25 @@
     color: var(--vaadin-text-color-secondary);
 }
 
-/* The form, boxed, tinted and shut: a tool beside the record, the prototype's compose fold. */
-.workbench-compose-fold {
+/* The button that opens the form in its dialog, with what the form does beside it, D-293. */
+.workbench-compose-launch {
     margin: 12px 0 2px;
-    border: 1px solid var(--vaadin-border-color-secondary);
-    border-radius: 10px;
-    background: var(--vaadin-background-container);
 }
 
-.workbench-compose-fold > vaadin-details-summary {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    box-sizing: border-box;
+/* The form as a master detail editor: the heading names the package, the close button at its end. */
+.workbench-editor-close {
+    margin-inline-start: auto;
 }
 
-.workbench-compose-fold > .workbench-compose,
-.workbench-compose-fold .workbench-compose {
-    padding: 0 0.75rem 0.75rem;
+.workbench-editor .workbench-composing {
+    margin: 0;
+    font-size: 1.125rem;
 }
 
 .workbench-fold-summary {
     display: inline-flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.25rem 0.75rem;
 }
 

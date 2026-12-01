@@ -8,9 +8,9 @@ import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 
 /**
- * The team's destinations, in the order the team works, D-245 and D-252: the
- * measurements, what the customer sees of them, the verdicts written from
- * them, the catalogue, and the application's own health. The internal shell
+ * The team's destinations: what the customer sees first, D-292, then in the
+ * order the team works, D-245 and D-252, the measurements, the verdicts
+ * written from them, the catalogue, and the application's own health. The internal shell
  * and, for a team member, the customer shell draw the same one, D-253.
  */
 public final class TeamNavigation extends Composite<SideNav> {
@@ -38,7 +38,7 @@ public final class TeamNavigation extends Composite<SideNav> {
                 this.__closeOnNavigation();""");
             return null;
         });
-        nav.addItem(findings, item("shell.nav.customer", "", VaadinIcon.EYE),
+        nav.addItem(item("shell.nav.customer", "", VaadinIcon.EYE), findings,
                 item("shell.nav.verdicts", "findings/workbench", VaadinIcon.GAVEL),
                 item("shell.nav.advisories", "findings/advisories", VaadinIcon.SHIELD),
                 item("shell.nav.diagnostics", "diagnostics", VaadinIcon.DASHBOARD));

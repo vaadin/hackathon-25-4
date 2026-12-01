@@ -31,6 +31,7 @@ import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.shared.Tooltip;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -197,8 +198,15 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
         aside.setText(getTranslation("advisories.aside", all.size()));
         pills.add(pill(getTranslation("advisories.pill.all"), all.size(), Optional.empty(), shown.isEmpty()));
-        counts.forEach((word, count) -> pills.add(pill(verdictWords(index, word), count, Optional.of(word),
-                shown.filter(word::equals).isPresent())));
+        counts.forEach((word, count) -> {
+            var pill = pill(pillWords(index, word), count, Optional.of(word), shown.filter(word::equals).isPresent());
+            // A pill that shortens the label keeps it whole on hover, D-291.
+            String full = verdictWords(index, word);
+            if (!full.equals(pillWords(index, word))) {
+                Tooltip.forComponent(pill).setText(full);
+            }
+            pills.add(pill);
+        });
 
         // Rule 6.3.11: the total, and under a filter the shown count against it.
         total.setText(shown.isEmpty() ? getTranslation("advisories.total", all.size())
@@ -238,6 +246,11 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private Address address(Optional<String> word, String words) {
         return Address.of(path.peek()).with(QueryFlag.VERDICT, word)
                 .with(QueryFlag.Q, Optional.of(words.strip()).filter(text -> !text.isEmpty()));
+    }
+
+    /** A pill's words: the label, or a shorter form of it where the label crowds the row, D-291. */
+    private String pillWords(CasesIndex index, String word) {
+        return "configuration".equals(word) ? getTranslation("advisories.pill.configuration") : verdictWords(index, word);
     }
 
     /** The customer's words for a verdict: the index's label, else our short word for it. */

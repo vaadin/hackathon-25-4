@@ -33,6 +33,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.clipboard.Clipboard;
 import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.AnchorTarget;
 import com.vaadin.flow.component.html.Code;
@@ -135,7 +136,8 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
     private final Paragraph footer = new Paragraph();
 
     private final Section composer = new Section();
-    private final Details formDock = new Details();
+    private final Div formDock = new Div();
+    private final Dialog editor = new Dialog();
     private final H2 composing = new H2();
     private final Div reuse = new Div();
     private final Paragraph filled = new Paragraph();
@@ -198,9 +200,12 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         footer.setText(getTranslation("workbench.footer"));
 
         buildComposer();
-        formDock.addClassNames("workbench-home", "workbench-compose-fold");
-        formDock.setSummary(foldSummary(getTranslation("workbench.home")));
-        formDock.add(composer);
+        buildEditor();
+        formDock.addClassNames("workbench-home", "workbench-compose-launch");
+        formDock.add(launcher(getTranslation("workbench.home"), VaadinIcon.PLUS, () -> {
+            shutOpenRow();
+            editor.open();
+        }));
 
         panel.addClassName("explorer-panel");
         panel.add(panelSection(getTranslation("workbench.panel.search"), search, matching),
@@ -243,6 +248,11 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
             row.setOpened(true);
             opened(name, true);
         }
+    }
+
+    /** Opens the form's dialog, as the Write a verdict button does. */
+    void compose() {
+        editor.open();
     }
 
     Grid<VerdictDraft> draftList() {
@@ -438,9 +448,6 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         filled.setVisible(false);
         narrow.setVisible(false);
         formDock.setVisible(true);
-        if (composer.getParent().filter(formDock::equals).isEmpty()) {
-            formDock.add(composer);
-        }
     }
 
     private Component rowContent(Row row) {
@@ -452,18 +459,50 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
                     row.elsewhere())));
         }
         content.add(evidence(row.entry()));
-        var fold = css(new Details(), "workbench-compose-fold");
-        fold.setSummary(foldSummary(getTranslation("workbench.compose")));
-        fold.add(composer);
-        content.add(fold);
+        // Edit where the form opens on something already written, a draft kept or a verdict carried, D-294.
+        boolean existing = kept(row).isPresent() || !carried(row).isEmpty();
+        content.add(css(launcher(getTranslation(existing ? "workbench.compose.edit" : "workbench.compose"),
+                existing ? VaadinIcon.EDIT : VaadinIcon.PLUS, editor::open), "workbench-compose-launch"));
         formDock.setVisible(false);
         return content;
     }
 
-    private Component foldSummary(String label) {
-        var title = css(new Span(label), "workbench-fold-label");
+    /** The button that opens the one form in its dialog, with what the form does beside it, D-293. */
+    private Component launcher(String label, VaadinIcon icon, Runnable action) {
+        var button = css(new Button(label, icon.create(), click -> action.run()), "workbench-compose-open");
+        // Small, to sit with the type of the evidence above it.
+        button.addThemeVariants(ButtonVariant.PRIMARY, ButtonVariant.SMALL);
         var says = css(new Span(getTranslation("workbench.compose.says")), "workbench-fold-says");
-        return css(new Span(title, says), "workbench-fold-summary");
+        return css(new Div(button, says), "workbench-fold-summary");
+    }
+
+    /**
+     * The one form in a dialog, as a master detail editor: the queue stays the
+     * master, the heading names the package, and closing it keeps what was
+     * typed, D-293. Only Escape and the close button shut it, so a click
+     * beside it never loses a half written verdict.
+     */
+    private void buildEditor() {
+        editor.addClassName("workbench-editor");
+        editor.setWidth("min(1200px, 96vw)");
+        editor.setCloseOnOutsideClick(false);
+        var close = css(new Button(VaadinIcon.CLOSE.create(), click -> editor.close()), "workbench-editor-close");
+        close.addThemeVariants(ButtonVariant.TERTIARY);
+        close.setAriaLabel(getTranslation("workbench.editor.close"));
+        Tooltip.forComponent(close).setText(getTranslation("workbench.editor.close"));
+        editor.getHeader().add(composing, close);
+        editor.add(composer);
+    }
+
+    /** The open row shut and the form back with no row, as a draft or the foot of the queue wants it. */
+    private void shutOpenRow() {
+        if (openRow != null) {
+            Details row = drawn.get(openRow);
+            if (row != null) {
+                row.setOpened(false);
+            }
+            dockForm();
+        }
     }
 
     /**
@@ -599,9 +638,7 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         Optional<String> line = line();
         List<String> ids = QueueRules.prefill(row, line);
         String purl = row.entry().purl().orElse("");
-        String pair = VerdictDraft.pairOf(purl, ids);
-        Optional<VerdictDraft> kept = drafts.list().stream()
-                .filter(draft -> VerdictDraft.pairOf(draft.getPurl(), draft.advisoryIds()).equals(pair)).findFirst();
+        Optional<VerdictDraft> kept = kept(row);
         drawReuse(row);
         drawPicks(row, line);
         if (kept.isPresent()) {
@@ -616,6 +653,13 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         saved.set(Optional.empty());
         changed();
         newest(row, line).ifPresent(id -> fillFrom(row, id));
+    }
+
+    /** The draft already kept for the package and the advisories a row prefills, if any. */
+    private Optional<VerdictDraft> kept(Row row) {
+        String pair = VerdictDraft.pairOf(row.entry().purl().orElse(""), QueueRules.prefill(row, line()));
+        return drafts.list().stream()
+                .filter(draft -> VerdictDraft.pairOf(draft.getPurl(), draft.advisoryIds()).equals(pair)).findFirst();
     }
 
     /**
@@ -894,11 +938,13 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
 
         var actions = css(new Div(save, export, copy, github), "workbench-actions");
         var check = paragraph("workbench-check", getTranslation("workbench.check"));
-        output.add(preview, reach, platform, path, actions, refusal, tooLong, lastSaved, check, yamlSource);
+        output.add(preview, reach, platform, path, refusal, tooLong, lastSaved, check, yamlSource);
+        // The actions sit in the dialog's footer, always in sight below the form, D-293.
+        editor.getFooter().add(actions);
 
         var formColumn = css(new Div(picks, form), "workbench-form-column");
         var columns = css(new Div(formColumn, output), "workbench-columns");
-        composer.add(composing, reuse, filled, narrow, columns);
+        composer.add(reuse, filled, narrow, columns);
     }
 
     /** Any edit: the YAML follows it, and an export already approved no longer says what is on screen. */
@@ -1018,16 +1064,10 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         draftList.addColumn(WorkbenchView::savedAt)
                 .setHeader(getTranslation("workbench.drafts.when")).setKey("when").setAutoWidth(true).setFlexGrow(0);
         draftList.addItemClickListener(click -> {
-            // A draft restored belongs to no row; the form waits at the foot of the page.
-            if (openRow != null) {
-                Details row = drawn.get(openRow);
-                if (row != null) {
-                    row.setOpened(false);
-                }
-                dockForm();
-            }
+            // A draft restored belongs to no row.
+            shutOpenRow();
             restore(click.getItem());
-            formDock.setOpened(true);
+            editor.open();
         });
         section.add(title, none, draftList);
         return section;
