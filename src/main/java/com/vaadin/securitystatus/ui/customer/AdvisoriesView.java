@@ -8,6 +8,7 @@ import static com.vaadin.securitystatus.ui.common.Parts.panelSection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
@@ -80,6 +81,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final LookupState lookup;
     private final ValueSignal<String> path = new ValueSignal<>("advisories");
     private final ValueSignal<Optional<String>> verdict = new ValueSignal<>(Optional.empty());
+    /** The origin the team's list is narrowed to, held in {@code ?origin}, D-297. */
+    private final ValueSignal<Optional<String>> origin = new ValueSignal<>(Optional.empty());
     /** The words typed over the list, held in {@code ?q}, D-285. */
     private final ValueSignal<String> typed = new ValueSignal<>("");
     private final TextField search = new TextField();
@@ -89,6 +92,10 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final Grid<AdvisoryCatalogEntry> grid = new Grid<>();
     private final GridContextMenu<AdvisoryCatalogEntry> menu = new GridContextMenu<>(grid);
     private final Nav pills = new Nav();
+    /** The origins, a group of the internal shell's left panel only, D-297. */
+    private final Nav originPills = new Nav();
+    /** Inside the internal shell: the rows carry their Spring Boot mark, D-297. */
+    private boolean team;
     private final Paragraph total = new Paragraph();
     private final Span aside = new Span();
     /**
@@ -113,6 +120,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         addClassName("advisories-view");
         pills.addClassName("verdict-pills");
         pills.getElement().setAttribute("aria-label", getTranslation("advisories.pills.label"));
+        originPills.addClassName("origin-pills");
+        originPills.getElement().setAttribute("aria-label", getTranslation("advisories.origins.label"));
         total.addClassName("advisories-total");
         outage.addClassName("advisories-outage");
         configureSearch();
@@ -131,7 +140,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         });
         Signal.effect(this, () -> {
             path.get();
-            draw(loaded.get(), verdict.get(), typed.get());
+            draw(loaded.get(), verdict.get(), origin.get(), typed.get());
         });
     }
 
@@ -146,8 +155,11 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         heading.setVisible(false);
         linesColumn.setVisible(true);
         sortable.forEach(column -> column.setSortable(true));
+        team = true;
+        grid.getDataProvider().refreshAll();
         return css(new Div(panelSection(getTranslation("advisories.panel.search"), searchBox),
-                panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
+                panelSection(getTranslation("advisories.panel.verdict"), pills),
+                panelSection(getTranslation("advisories.panel.origin"), originPills)), "explorer-panel");
     }
 
     /** The grid of the list, for the tests that read its rows. */
@@ -174,6 +186,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
             linesColumn.setVisible(false);
             sortable.forEach(column -> column.setSortable(false));
             grid.sort(null);
+            team = false;
             for (Component filter : List.of(searchBox, pills)) {
                 if (filter.getParent().filter(getContent()::equals).isEmpty()) {
                     getContent().addComponentAtIndex(getContent().indexOf(total), filter);
@@ -182,6 +195,10 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         }
         verdict.set(AdvisoryRules.verdict(Address.first(event.getLocation().getQueryParameters(),
                 QueryFlag.VERDICT)));
+        // The origin narrows the team's list only, D-297: the customer's ignores the flag.
+        origin.set(event.getLocation().getPath().startsWith("findings/")
+                ? AdvisoryRules.origin(Address.first(event.getLocation().getQueryParameters(), QueryFlag.ORIGIN))
+                : Optional.empty());
         typed.set(Address.first(event.getLocation().getQueryParameters(), QueryFlag.Q).orElse(""));
         search.setValue(typed.peek());
     }
@@ -197,13 +214,15 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
     // Drawing
 
-    private void draw(Loaded loaded, Optional<String> asked, String words) {
+    private void draw(Loaded loaded, Optional<String> asked, Optional<String> from, String words) {
         outage.removeAll();
         pills.removeAll();
+        originPills.removeAll();
         boolean reachable = loaded.index().isPresent();
         searchBox.setVisible(reachable);
         matching.setVisible(false);
         pills.setVisible(reachable);
+        originPills.setVisible(reachable);
         total.setVisible(reachable);
         aside.setVisible(reachable);
         grid.setVisible(reachable);
@@ -214,13 +233,21 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         }
         CasesIndex index = loaded.index().get();
         List<AdvisoryCatalogEntry> all = loaded.ordered();
-        Map<String, Integer> counts = AdvisoryRules.counts(all);
+        // Each group counts the rows the other group leaves, D-297: the verdicts within the origin chosen,
+        // the origins within the verdict chosen.
+        List<AdvisoryCatalogEntry> byOrigin = AdvisoryRules.fromOrigin(all, from);
+        Map<String, Integer> counts = AdvisoryRules.counts(byOrigin);
         // A verdict no advisory carries has no pill, so it cannot narrow the list either.
         Optional<String> shown = asked.filter(counts::containsKey);
-        List<AdvisoryCatalogEntry> filtered = AdvisoryRules.filtered(all, shown);
+        List<AdvisoryCatalogEntry> filtered = AdvisoryRules.filtered(byOrigin, shown);
 
         aside.setText(getTranslation("advisories.aside", all.size()));
-        pills.add(pill(getTranslation("advisories.pill.all"), all.size(), Optional.empty(), shown.isEmpty()));
+        List<AdvisoryCatalogEntry> byVerdict = AdvisoryRules.filtered(all, shown);
+        originPills.add(originPill(getTranslation("advisories.pill.all"), byVerdict.size(), Optional.empty(),
+                from.isEmpty()));
+        AdvisoryRules.originCounts(byVerdict).forEach((word, count) -> originPills.add(originPill(
+                getTranslation("advisories.origin." + word), count, Optional.of(word), from.filter(word::equals).isPresent())));
+        pills.add(pill(getTranslation("advisories.pill.all"), byOrigin.size(), Optional.empty(), shown.isEmpty()));
         counts.forEach((word, count) -> {
             var pill = pill(pillWords(index, word), count, Optional.of(word), shown.filter(word::equals).isPresent());
             // A pill that shortens the label keeps it whole on hover, D-291.
@@ -232,8 +259,11 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         });
 
         // Rule 6.3.11: the total, and under a filter the shown count against it.
-        total.setText(shown.isEmpty() ? getTranslation("advisories.total", all.size())
-                : getTranslation("advisories.shown", filtered.size(), all.size(), verdictWords(index, shown.get())));
+        List<String> narrowing = new ArrayList<>();
+        shown.ifPresent(word -> narrowing.add(verdictWords(index, word)));
+        from.ifPresent(word -> narrowing.add(getTranslation("advisories.origin." + word)));
+        total.setText(narrowing.isEmpty() ? getTranslation("advisories.total", all.size())
+                : getTranslation("advisories.shown", filtered.size(), all.size(), String.join(", ", narrowing)));
 
         // The words narrow the list only: the pills and the line above still count without them, D-285.
         List<AdvisoryCatalogEntry> rows = filtered.stream().filter(row -> AdvisoryRules.matches(row, words,
@@ -256,7 +286,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         var link = new RouterLink(text, AdvisoriesView.class);
         // The count in its own lighter span, as the prototype sets it; passed as text, not a quantity to group.
         link.add(css(new Span(String.valueOf(count)), "pill-count"));
-        Address address = address(word, typed.peek());
+        Address address = address(word, origin.peek(), typed.peek());
         link.setQueryParameters(address.query());
         link.getElement().setAttribute("href", address.href());
         link.addClassName("verdict-pill");
@@ -269,9 +299,25 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     }
 
     /** The list's address: the verdict chosen and the words typed, each left out when there is none. */
-    private Address address(Optional<String> word, String words) {
-        return Address.of(path.peek()).with(QueryFlag.VERDICT, word)
+    private Address address(Optional<String> word, Optional<String> from, String words) {
+        return Address.of(path.peek()).with(QueryFlag.VERDICT, word).with(QueryFlag.ORIGIN, from)
                 .with(QueryFlag.Q, Optional.of(words.strip()).filter(text -> !text.isEmpty()));
+    }
+
+    /** An origin pill, D-297: a link writing {@code ?origin}, keeping the verdict and the words. */
+    private Component originPill(String text, int count, Optional<String> word, boolean active) {
+        var link = new RouterLink(text, AdvisoriesView.class);
+        link.add(css(new Span(String.valueOf(count)), "pill-count"));
+        Address address = address(verdict.peek(), word, typed.peek());
+        link.setQueryParameters(address.query());
+        link.getElement().setAttribute("href", address.href());
+        link.addClassName("origin-pill");
+        word.ifPresent(value -> link.addClassName("origin-" + value));
+        if (active) {
+            link.addClassName("active");
+            link.getElement().setAttribute("aria-current", "true");
+        }
+        return link;
     }
 
     /** A pill's words: the label, or a shorter form of it where the label crowds the row, D-291. */
@@ -303,7 +349,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
             if (change.isFromClient()) {
                 typed.set(change.getValue());
                 UI.getCurrentOrThrow().getPage().getHistory()
-                        .replaceState(null, address(verdict.peek(), change.getValue()).href());
+                        .replaceState(null, address(verdict.peek(), origin.peek(), change.getValue()).href());
             }
         });
         matching.addClassName("advisories-matching");
@@ -382,6 +428,18 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         }
         var cell = css(new Div(), "advisory-packages");
         row.packages().forEach(name -> cell.add(new Span(name)));
+        // Inside the internal shell, D-297: what the application's Spring Boot brings says so, in the
+        // index's own words on hover.
+        if (team && AdvisoryRules.from(row, "spring-boot")) {
+            var mark = css(new Span(getTranslation("advisories.via.boot")), "advisory-via-boot");
+            CasesIndex drawn = index;
+            List<String> said = drawn == null ? List.of()
+                    : row.origins().stream().map(drawn.originLabels()::get).filter(Objects::nonNull).toList();
+            if (!said.isEmpty()) {
+                Tooltip.forComponent(mark).setText(String.join(", ", said));
+            }
+            cell.add(mark);
+        }
         return cell;
     }
 

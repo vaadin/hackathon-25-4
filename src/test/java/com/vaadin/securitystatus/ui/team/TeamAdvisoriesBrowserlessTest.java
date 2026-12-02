@@ -130,6 +130,36 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
         assertThat(customer.grid().getSortOrder()).isEmpty();
     }
 
+    // ADV-09, D-297: the team narrows the list by origin, and the rows Spring Boot brings say so
+    @Test
+    void the_origin_pills_narrow_the_team_list_to_what_spring_boot_brings() {
+        var view = navigate("findings/advisories?origin=spring-boot", AdvisoriesView.class);
+        assertThat(test(view.grid()).size()).isEqualTo(165);
+        assertThat(pills()).extracting(RouterLink::getHref).contains("findings/advisories?verdict=risk&origin=spring-boot");
+        assertThat($(RouterLink.class).withClassName("origin-pill").withClassName("active").single().getHref())
+                .isEqualTo("findings/advisories?origin=spring-boot");
+        assertThat(inRoutePanel($(Nav.class).withClassName("origin-pills").single())).isTrue();
+        var grid = test(view.grid());
+        assertThat(viaBoot((Component) grid.getCellComponent(rowOf(view, "CVE-2016-1000027"), "package"))).isTrue();
+
+        view = navigate("findings/advisories?origin=spring-boot-only", AdvisoriesView.class);
+        assertThat(test(view.grid()).size()).isEqualTo(124);
+
+        view = navigate("findings/advisories", AdvisoriesView.class);
+        assertThat(viaBoot((Component) test(view.grid()).getCellComponent(rowOf(view, "CVE-2019-10202"), "package")))
+                .isFalse();
+
+        var customer = navigate("advisories?origin=spring-boot", AdvisoriesView.class);
+        assertThat(test(customer.grid()).size()).isEqualTo(535);
+        assertThat(viaBoot((Component) test(customer.grid()).getCellComponent(rowOf(customer, "CVE-2016-1000027"),
+                "package"))).isFalse();
+        assertThat($(Nav.class).withClassName("origin-pills").all()).isEmpty();
+    }
+
+    private static boolean viaBoot(Component cell) {
+        return cell.getChildren().anyMatch(child -> child.hasClassName("advisory-via-boot"));
+    }
+
     private static int rowOf(AdvisoriesView view, String id) {
         return rows(view.grid()).stream().map(AdvisoryCatalogEntry::cve).toList().indexOf(id);
     }

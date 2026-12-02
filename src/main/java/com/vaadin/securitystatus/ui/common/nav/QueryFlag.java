@@ -21,6 +21,8 @@ public enum QueryFlag {
     SECURE("secure"),
     /** The advisories screen: the verdict the list is narrowed to. */
     VERDICT("verdict"),
+    /** The team's advisories list: the origin the list is narrowed to, D-297. */
+    ORIGIN("origin"),
     /** The explorer: the search. */
     Q("q"),
     /** The explorer: the products turned off, by name, comma separated. */

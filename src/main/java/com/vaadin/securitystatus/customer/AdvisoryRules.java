@@ -84,6 +84,42 @@ public final class AdvisoryRules {
         return rank < 0 ? order.size() : rank;
     }
 
+    /**
+     * The origins the team's list narrows to, D-297, in the panel's order:
+     * every advisory the Spring Boot an application declares brings, alone or
+     * beside Vaadin; those it alone brings; and those Vaadin brings, a Vaadin
+     * product that needs Spring included.
+     */
+    public static final List<String> ORIGINS = List.of("spring-boot", "spring-boot-only", "vaadin");
+
+    /** An origin the address may name: one of {@link #ORIGINS}, else nothing, so every origin is shown. */
+    public static Optional<String> origin(Optional<String> asked) {
+        return asked.map(String::strip).filter(ORIGINS::contains);
+    }
+
+    /** Whether the row arrives by the origin. */
+    public static boolean from(AdvisoryCatalogEntry row, String origin) {
+        List<String> origins = row.origins();
+        return switch (origin) {
+        case "spring-boot" -> origins.contains("spring-boot");
+        case "spring-boot-only" -> !origins.isEmpty() && origins.stream().allMatch("spring-boot"::equals);
+        case "vaadin" -> origins.contains("vaadin") || origins.contains("vaadin-spring-only");
+        default -> false;
+        };
+    }
+
+    /** The rows the origin leaves, in the order given. */
+    public static List<AdvisoryCatalogEntry> fromOrigin(List<AdvisoryCatalogEntry> rows, Optional<String> origin) {
+        return origin.map(wanted -> rows.stream().filter(row -> from(row, wanted)).toList()).orElse(rows);
+    }
+
+    /** How many rows each origin would show, every origin in the panel's order, a zero included. */
+    public static Map<String, Integer> originCounts(List<AdvisoryCatalogEntry> rows) {
+        var counts = new LinkedHashMap<String, Integer>();
+        ORIGINS.forEach(origin -> counts.put(origin, (int) rows.stream().filter(row -> from(row, origin)).count()));
+        return counts;
+    }
+
     /** A verdict the address may name: one of the closed vocabulary, else nothing, so everything is shown. */
     public static Optional<String> verdict(Optional<String> asked) {
         return asked.map(String::strip).filter(VERDICTS::contains);
