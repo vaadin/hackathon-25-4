@@ -208,7 +208,7 @@ Not production ready yet:
 - **Drafts live in an H2 file on the local disk.** More than one instance, or a container without a mounted volume, loses them; production needs a shared database.
 - **The versions are prereleases.** Vaadin 25.4.0-beta2 and Spring Boot 4.2.0-RC2, from the prerelease repository, and the Docker base images are not pinned by digest. P-22.
 
-A demonstration copy runs at https://v-herd.eu/security-status, rebuilt from the `manolo` branch on every push, with the `demo` profile, and its accounts set through the environment. Its licence comes as the `proKey` build argument; a server licence key does not cover `vaadin-pdf-viewer` 25.4.0-beta1, and without a key it shows Vaadin's commercial banner. `DEVELOPMENT.md` has the build arguments it uses.
+A demonstration copy runs at https://v-herd.eu/security-status, rebuilt from the `manolo` branch within five minutes of every push, with the `demo` profile, and its accounts set through the environment. Its licence comes as the `proKey` build argument; a server licence key does not cover `vaadin-pdf-viewer` 25.4.0-beta1, and without a key it shows Vaadin's commercial banner. `DEVELOPMENT.md` has the build arguments it uses. `vherd.conf` records that deployment without its secrets, and `python3 vherd.py` says what state it is in and what to do next; `python3 vherd.py check` builds and runs the image the way v-herd does.
 
 ## Hackathon
 

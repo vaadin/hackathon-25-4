@@ -48,8 +48,9 @@ COPY --from=build /app/extracted/spring-boot-loader/ ./
 COPY --from=build /app/extracted/snapshot-dependencies/ ./
 COPY --from=build /app/extracted/application/ ./
 EXPOSE 8080
-# Let the heap use 65% of the container's memory limit, instead of the default 25%; the rest is
-# metaspace and threads, which a 512 MB container like v-herd's needs.
+# Let the heap use 75% of the container's memory limit, instead of the default 25%; the rest is
+# metaspace and threads. A JAVA_TOOL_OPTIONS env var of the container overrides it.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 # How people sign in is the container's to say: SPRING_PROFILES_ACTIVE=cas with
 # SECURITYSTATUS_CAS_SERVICE, or demo; with neither the application does not start.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=65", "-jar", "application.jar"]
+ENTRYPOINT ["java", "-jar", "application.jar"]
