@@ -90,8 +90,12 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final Nav pills = new Nav();
     private final Paragraph total = new Paragraph();
     private final Span aside = new Span();
-    /** The answer's H2, which the internal shell drops: its bar already titles the page. */
-    private final H2 heading = new H2();
+    /**
+     * The answer's H2 and its aside, which the internal shell drops: its bar
+     * already titles the page, and the count under the tip already counts.
+     */
+    private final H2 title = new H2();
+    private final Component heading = AnswerParts.heading(title, aside);
     private final Div outage = new Div();
     /** The index's customer words for the verdicts, as last drawn. */
     private Map<String, String> labels = Map.of();
@@ -109,9 +113,9 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         configureMenu();
         // The prototype's heading, aside and tip as the answer's H2; the view's title stays the
         // trail's leaf and the document's title, D-191.
-        heading.setText(getTranslation("advisories.heading"));
+        title.setText(getTranslation("advisories.heading"));
         var tip = css(new Paragraph(getTranslation("advisories.tip")), "section-tip");
-        getContent().add(AnswerParts.heading(heading, aside), tip, outage, searchBox, pills, total, grid);
+        getContent().add(heading, tip, outage, searchBox, pills, total, grid);
 
         var generatedAt = refresh.generatedAt();
         Signal<Loaded> loaded = Signal.computed(() -> {
@@ -127,8 +131,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     /**
      * The search field and the verdict pills, moved out of the page into the
      * internal shell's left panel, D-282, D-285. The customer shell never asks,
-     * so there they stay above the list. The H2 goes too: the shell's bar
-     * already titles the page.
+     * so there they stay above the list. The heading row goes too, H2 and
+     * aside.
      */
     @Override
     public Component drawerContent() {
