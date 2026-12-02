@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -89,10 +90,20 @@ public final class AdvisoryRules {
      * every advisory the Spring Boot an application declares brings, alone or
      * beside Vaadin; those it alone brings; those both bring, so dropping Spring
      * Boot does not drop them; and those Vaadin brings, a Vaadin product that
-     * needs Spring included. Spring Boot is the sum of the two after it.
+     * needs Spring included. Spring Boot is the sum of the two after it. Then,
+     * from the index's {@code modules}, D-298: what a Vaadin kit brings and what
+     * only kits bring, and the same for the commercial components.
      */
     public static final List<String> ORIGINS = List.of("spring-boot", "spring-boot-only", "vaadin-and-spring-boot",
-            "vaadin");
+            "vaadin", "kits", "kits-only", "components", "components-only");
+
+    /** The modules that are Vaadin kits, D-298. */
+    static final Set<String> KITS = Set.of("control-center-starter", "kubernetes-kit-starter", "sso-kit-starter",
+            "vaadin-swing-kit-flow", "vaadin-swing-kit-client", "appsec-kit-starter", "observability-kit-starter");
+
+    /** The modules that are Vaadin's commercial components, D-298. */
+    static final Set<String> COMPONENTS = Set.of("vaadin-spreadsheet-flow", "@vaadin/vaadin-charts", "@vaadin/charts",
+            "vaadin-classic-components-flow", "@vaadin/react-components-pro");
 
     /** An origin the address may name: one of {@link #ORIGINS}, else nothing, so every origin is shown. */
     public static Optional<String> origin(Optional<String> asked) {
@@ -109,8 +120,20 @@ public final class AdvisoryRules {
         case "spring-boot-only" -> boot && origins.stream().allMatch("spring-boot"::equals);
         case "vaadin-and-spring-boot" -> boot && vaadin;
         case "vaadin" -> vaadin;
+        case "kits" -> brings(row, KITS);
+        case "kits-only" -> bringsOnly(row, KITS);
+        case "components" -> brings(row, COMPONENTS);
+        case "components-only" -> bringsOnly(row, COMPONENTS);
         default -> false;
         };
+    }
+
+    private static boolean brings(AdvisoryCatalogEntry row, Set<String> modules) {
+        return row.modules().stream().anyMatch(modules::contains);
+    }
+
+    private static boolean bringsOnly(AdvisoryCatalogEntry row, Set<String> modules) {
+        return !row.modules().isEmpty() && row.modules().stream().allMatch(modules::contains);
     }
 
     /** The rows the origin leaves, in the order given. */

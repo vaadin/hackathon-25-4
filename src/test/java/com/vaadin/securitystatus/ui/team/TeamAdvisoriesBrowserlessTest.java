@@ -3,6 +3,7 @@ package com.vaadin.securitystatus.ui.team;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -147,6 +148,13 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
 
         view = navigate("findings/advisories?origin=vaadin-and-spring-boot", AdvisoriesView.class);
         assertThat(test(view.grid()).size()).isEqualTo(41);
+
+        // D-298: the kits and the components, from the index's modules
+        for (var expected : Map.of("kits", 178, "kits-only", 28, "components", 57, "components-only", 4)
+                .entrySet()) {
+            view = navigate("findings/advisories?origin=" + expected.getKey(), AdvisoriesView.class);
+            assertThat(test(view.grid()).size()).as(expected.getKey()).isEqualTo(expected.getValue());
+        }
 
         view = navigate("findings/advisories", AdvisoriesView.class);
         assertThat(viaBoot((Component) test(view.grid()).getCellComponent(rowOf(view, "CVE-2019-10202"), "package")))
