@@ -43,7 +43,7 @@ class TriageFilesTest {
         byte[] pdf = TriageFiles.pdf(sheet);
 
         assertThat(pdf).isNotEmpty();
-        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(20));
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(5));
     }
 
     private static TriageFiles.Sheet sheet(List<List<String>> rows) {

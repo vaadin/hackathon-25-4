@@ -198,8 +198,8 @@ public final class TriageFiles {
                     current.setLength(0);
                 }
                 String rest = word;
-                while (measure(rest, font, fontSize) > width && rest.length() > 1) {
-                    int cut = longestFitting(rest, font, fontSize, width);
+                int cut;
+                while (rest.length() > 1 && (cut = longestFitting(rest, font, fontSize, width)) < rest.length()) {
                     lines.add(rest.substring(0, cut));
                     rest = rest.substring(cut);
                 }
@@ -211,11 +211,26 @@ public final class TriageFiles {
             return lines;
         }
 
-        /** The most leading characters that fit the width, at least one, found by halving rather than one by one. */
+        /**
+         * The most leading characters that fit the width, at least one, and all
+         * of them when the whole text fits. The prefix doubles until it no
+         * longer fits, then the gap is halved: no measure covers more than two
+         * lines, whatever the length of the word.
+         */
         private static int longestFitting(String text, PDType1Font font, float fontSize, float width)
                 throws IOException {
             int fits = 1;
-            int tooLong = text.length();
+            int tooLong = 2;
+            while (tooLong < text.length() && measure(text.substring(0, tooLong), font, fontSize) <= width) {
+                fits = tooLong;
+                tooLong *= 2;
+            }
+            if (tooLong >= text.length()) {
+                if (measure(text, font, fontSize) <= width) {
+                    return text.length();
+                }
+                tooLong = text.length();
+            }
             while (tooLong - fits > 1) {
                 int middle = (fits + tooLong) >>> 1;
                 if (measure(text.substring(0, middle), font, fontSize) <= width) {
