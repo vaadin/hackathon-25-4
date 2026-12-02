@@ -315,8 +315,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         grid.addClassName("advisories-grid");
         // Long package names wrap rather than being cut at the column's width, D-194.
         grid.addThemeVariants(GridVariant.ROW_STRIPES, GridVariant.WRAP_CELL_CONTENT);
-        grid.addComponentColumn(this::idCell).setHeader(getTranslation("advisories.col.id")).setKey("id")
-                .setAutoWidth(true).setFlexGrow(0);
+        sortable.add(grid.addComponentColumn(this::idCell).setHeader(getTranslation("advisories.col.id")).setKey("id")
+                .setAutoWidth(true).setFlexGrow(0).setComparator(AdvisoryRules.BY_ID));
         sortable.add(grid.addComponentColumn(this::severityCell).setHeader(getTranslation("advisories.col.severity"))
                 .setKey("severity").setAutoWidth(true).setFlexGrow(0).setComparator(AdvisoryRules.BY_SEVERITY));
         sortable.add(grid.addComponentColumn(this::ownerCell).setHeader(getTranslation("advisories.col.owner"))

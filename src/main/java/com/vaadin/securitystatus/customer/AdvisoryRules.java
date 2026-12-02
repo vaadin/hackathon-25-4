@@ -9,6 +9,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.vaadin.securitystatus.data.Severity;
@@ -44,6 +46,21 @@ public final class AdvisoryRules {
 
     // The orders a column of the team's list sorts by, D-296. Ascending puts the most pressing first and
     // what the index leaves unestablished last; the grid keeps the list's own order between equals.
+
+    /** CVE ids by year, then by number, the oldest first; other ids, GHSA ones, after them by their text. */
+    public static final Comparator<AdvisoryCatalogEntry> BY_ID = Comparator
+            .comparing((AdvisoryCatalogEntry row) -> cveParts(row.cve()).isEmpty())
+            .thenComparing(row -> cveParts(row.cve()).map(parts -> parts[0]).orElse(0L))
+            .thenComparing(row -> cveParts(row.cve()).map(parts -> parts[1]).orElse(0L))
+            .thenComparing(AdvisoryCatalogEntry::cve);
+
+    private static final Pattern CVE_ID = Pattern.compile("CVE-(\\d{4})-(\\d+)");
+
+    private static Optional<long[]> cveParts(String id) {
+        Matcher parts = CVE_ID.matcher(id);
+        return parts.matches() ? Optional.of(new long[] { Long.parseLong(parts.group(1)), Long.parseLong(parts.group(2)) })
+                : Optional.empty();
+    }
 
     /** Worst severity first, an unknown one last. */
     public static final Comparator<AdvisoryCatalogEntry> BY_SEVERITY = Comparator

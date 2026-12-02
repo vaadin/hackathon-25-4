@@ -2,6 +2,7 @@ package com.vaadin.securitystatus.ui.team;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -114,6 +115,15 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
         grid.sortByColumn("verdict", SortDirection.ASCENDING);
         assertThat(AdvisoryRules.listed(grid.getRow(0))).contains("risk");
         assertThat(AdvisoryRules.listed(grid.getRow(grid.size() - 1))).isNotEqualTo(Optional.of("risk"));
+
+        grid.sortByColumn("id", SortDirection.ASCENDING);
+        var ids = new ArrayList<String>();
+        for (int row = 0; row < grid.size(); row++) {
+            ids.add(grid.getRow(row).cve());
+        }
+        assertThat(ids.indexOf("CVE-2026-8763")).isLessThan(ids.indexOf("CVE-2026-45292"));
+        assertThat(ids.getFirst()).startsWith("CVE-");
+        assertThat(ids.getLast()).startsWith("GHSA-");
 
         var customer = navigate("advisories", AdvisoriesView.class);
         assertThat(customer.grid().getColumns()).noneMatch(column -> column.isSortable());
