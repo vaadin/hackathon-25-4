@@ -471,6 +471,11 @@ def doctor(project):
                                       'Jenkins polling may be stuck, ask Martin on #v-herd.')
     if ahead:
         return report(found, 'NEEDS_PUSH', f'{ahead} local commits on {branch} are not pushed: push to redeploy.')
+    finished = when + datetime.timedelta(milliseconds=last.get('duration', 0))
+    since = datetime.datetime.now(datetime.timezone.utc) - finished
+    if status in (0, 502, 503) and since < datetime.timedelta(minutes=5):
+        return report(found, 'STARTING', 'The new container is starting after the build: run the doctor again '
+                                         'in a minute.')
     if status not in (200, 302):
         return report(found, 'DOWN', f'Built but {PUBLIC}/{pid}/ answers {status}: read Runtime Logs in '
                                      f'{ADMIN}/project/overview/{pid}, restart only with the person\'s yes.')
