@@ -48,6 +48,67 @@ public final class CveRules {
         UNKNOWN
     }
 
+    /** What one line's card says of the advisory, before the reader's own version is considered. */
+    public enum LineState {
+        /** A risk there, and every route is the Spring Boot an application declares. */
+        THROUGH_BOOT,
+        /** Judged a risk on the line's release. */
+        RISK,
+        /** Reported on the line's release and being judged. */
+        TRIAGE,
+        /** Judged on the line's release not to reach an application. */
+        JUDGED_SAFE,
+        /** Reported on earlier releases of the line and no longer. */
+        FIXED,
+        /** Never reported on the line. */
+        CLEAN,
+        /** Reported on the line's newest release and nobody has judged it. */
+        REPORTED,
+        /** The advisory's document says nothing about the line. */
+        UNMEASURED;
+
+        /** Whether the card is not green: the advisory still reaches the line. */
+        public boolean reaches() {
+            return this == THROUGH_BOOT || this == RISK || this == TRIAGE || this == REPORTED;
+        }
+    }
+
+    /**
+     * The state of one followed line for the advisory, from the verdict said
+     * on the release the line is spoken for and the coverage the scans give.
+     */
+    public static LineState lineState(CveAnswer advisory, CasesIndex.Line line) {
+        Optional<String> status = Optional.ofNullable(advisory.coverage().get(line.line()))
+                .flatMap(CveAnswer.Coverage::status);
+        Optional<String> said = Optional.ofNullable(advisory.onVersions().get(VersionRules.spokenFor(line).toString()))
+                .flatMap(verdict -> verdict.state());
+        if (onlyThroughSpringBoot(advisory) && (said.filter("risk"::equals).isPresent()
+                || said.isEmpty() && status.filter("affected"::equals).isPresent())) {
+            return LineState.THROUGH_BOOT;
+        }
+        if (said.filter("risk"::equals).isPresent()) {
+            return LineState.RISK;
+        }
+        if (said.filter("in_triage"::equals).isPresent()) {
+            return LineState.TRIAGE;
+        }
+        if (said.isPresent()) {
+            return LineState.JUDGED_SAFE;
+        }
+        return switch (status.orElse("")) {
+        case "fixed" -> LineState.FIXED;
+        case "clean" -> LineState.CLEAN;
+        case "affected" -> LineState.REPORTED;
+        default -> LineState.UNMEASURED;
+        };
+    }
+
+    /** The followed lines the advisory still reaches, in the order the answer by advisory draws them. */
+    public static List<String> linesReached(CasesIndex index, CveAnswer advisory) {
+        return VersionRules.tableLines(index, "", false).stream().filter(line -> lineState(advisory, line).reaches())
+                .map(CasesIndex.Line::line).toList();
+    }
+
     /** The release that clears the advisory for the reader, and what moving there leaves. */
     public record Fix(VersionNumber to, boolean sameLine, boolean secure, @Nullable Integer remains) {
     }

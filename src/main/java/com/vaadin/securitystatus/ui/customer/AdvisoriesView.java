@@ -99,6 +99,10 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private final Div outage = new Div();
     /** The index's customer words for the verdicts, as last drawn. */
     private Map<String, String> labels = Map.of();
+    /** The index as last drawn, for the lines the Lines column counts. */
+    private @Nullable CasesIndex index;
+    /** The followed lines each advisory still reaches, drawn only inside the internal shell, D-295. */
+    private final Grid.Column<AdvisoryCatalogEntry> linesColumn;
 
     public AdvisoriesView(SecurityDataService data, DataRefreshSignal refresh, LookupState lookup) {
         this.data = data;
@@ -109,7 +113,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         total.addClassName("advisories-total");
         outage.addClassName("advisories-outage");
         configureSearch();
-        configureGrid();
+        linesColumn = configureGrid();
         configureMenu();
         // The prototype's heading, aside and tip as the answer's H2; the view's title stays the
         // trail's leaf and the document's title, D-191.
@@ -132,11 +136,12 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
      * The search field and the verdict pills, moved out of the page into the
      * internal shell's left panel, D-282, D-285. The customer shell never asks,
      * so there they stay above the list. The heading row goes too, H2 and
-     * aside.
+     * aside, and the Lines column comes in, D-295.
      */
     @Override
     public Component drawerContent() {
         heading.setVisible(false);
+        linesColumn.setVisible(true);
         return css(new Div(panelSection(getTranslation("advisories.panel.search"), searchBox),
                 panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
     }
@@ -158,7 +163,10 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // Flow keeps this view across the two addresses, so the filters the internal shell took
         // come back into the page at /advisories. Inside the shell they stay in its panel: a pill
         // followed there keeps the same layout, which is not asked for the panel again, D-282.
+        // The heading row and the Lines column go back to the customer's list the same way, D-295.
         if (!event.getLocation().getPath().startsWith("findings/")) {
+            heading.setVisible(true);
+            linesColumn.setVisible(false);
             for (Component filter : List.of(searchBox, pills)) {
                 if (filter.getParent().filter(getContent()::equals).isEmpty()) {
                     getContent().addComponentAtIndex(getContent().indexOf(total), filter);
@@ -230,6 +238,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         }
 
         labels = index.labels();
+        this.index = index;
         grid.setItems(query -> rows.stream().skip(query.getOffset()).limit(query.getLimit()), query -> rows.size());
     }
 
@@ -293,7 +302,7 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
     // The grid
 
-    private void configureGrid() {
+    private Grid.Column<AdvisoryCatalogEntry> configureGrid() {
         grid.addClassName("advisories-grid");
         // Long package names wrap rather than being cut at the column's width, D-194.
         grid.addThemeVariants(GridVariant.ROW_STRIPES, GridVariant.WRAP_CELL_CONTENT);
@@ -305,9 +314,36 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
                 .setAutoWidth(true).setFlexGrow(0);
         grid.addComponentColumn(this::packagesCell).setHeader(getTranslation("advisories.col.package"))
                 .setKey("package").setFlexGrow(1);
+        var lines = grid.addComponentColumn(this::linesCell).setHeader(getTranslation("advisories.col.lines"))
+                .setKey("lines").setAutoWidth(true).setFlexGrow(0)
+                .setTooltipGenerator(row -> linesReached(row).map(reached -> String.join(", ", reached)).orElse(null));
+        lines.setVisible(false);
         grid.addComponentColumn(this::verdictCell).setHeader(getTranslation("advisories.col.verdict"))
                 .setKey("verdict").setAutoWidth(true).setFlexGrow(0);
         grid.addItemClickListener(click -> openCve(click.getItem().cve(), ""));
+        return lines;
+    }
+
+    /**
+     * How many followed lines the advisory still reaches, its lines listed on
+     * hover. Rule 4: no document for the advisory, no element in the cell,
+     * never a zero nobody measured.
+     */
+    private @Nullable Component linesCell(AdvisoryCatalogEntry row) {
+        return linesReached(row).map(reached -> css(new Span(String.valueOf(reached.size())), "advisory-lines"))
+                .orElse(null);
+    }
+
+    private Optional<List<String>> linesReached(AdvisoryCatalogEntry row) {
+        CasesIndex drawn = index;
+        if (drawn == null) {
+            return Optional.empty();
+        }
+        try {
+            return data.cve(row.cve()).map(advisory -> CveRules.linesReached(drawn, advisory));
+        } catch (DataUnreachableException unreachable) {
+            return Optional.empty();
+        }
     }
 
     private Component idCell(AdvisoryCatalogEntry row) {

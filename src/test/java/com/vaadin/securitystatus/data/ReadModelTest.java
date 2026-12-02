@@ -30,7 +30,7 @@ class ReadModelTest {
     private SecurityDataService service() {
         var client = new PagesClient(FixtureTransport.BASE_URL, host);
         return new SecurityDataService(new PagesCache(client, Clock.systemUTC()), client,
-                new DataRefreshSignal(), Runnable::run);
+                new DataRefreshSignal(), Runnable::run, Runnable::run);
     }
 
     // DAT-06

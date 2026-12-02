@@ -121,7 +121,8 @@ public abstract class AbsenceSweep extends SpringBrowserlessTest {
             return;
         }
         var tester = test(grid);
-        List<Grid.Column> columns = grid.getColumns();
+        // The tester counts positions among the columns drawn, so a hidden one is left out here too.
+        List<Grid.Column> columns = grid.getColumns().stream().filter(column -> ((Grid.Column) column).isVisible()).toList();
         for (int row = 0; row < tester.size(); row++) {
             for (int position = 0; position < columns.size(); position++) {
                 Grid.Column column = columns.get(position);
@@ -155,10 +156,9 @@ public abstract class AbsenceSweep extends SpringBrowserlessTest {
      * read the committed document already; so one test makes one edit.
      */
     protected void edit(String path, Consumer<ObjectNode> change) {
-        fixtures.cold();
         var root = (ObjectNode) JSON.readTree(fixtures.transport().fixture(path));
         change.accept(root);
-        fixtures.transport().replace(path, JSON.writeValueAsString(root));
+        fixtures.coldWith(path, JSON.writeValueAsString(root));
         fixtures.revalidate();
     }
 

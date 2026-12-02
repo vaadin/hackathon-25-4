@@ -3,6 +3,7 @@ package com.vaadin.securitystatus.data;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.concurrent.Executor;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -46,12 +47,18 @@ public class FixturePages {
     public static SecurityDataService offline() {
         var client = new PagesClient(FixtureTransport.BASE_URL, new FixtureTransport());
         return new SecurityDataService(new PagesCache(client, Clock.fixed(NOW, ZoneOffset.UTC)), client,
-                new DataRefreshSignal(), Runnable::run);
+                new DataRefreshSignal(), Runnable::run, Runnable::run);
     }
 
     @Bean(DataConfiguration.TRANSPORT)
     FixtureTransport pagesTransport() {
         return transport;
+    }
+
+    /** The cache warms on the reader's thread, so a test that edits a document never races it. */
+    @Bean(DataConfiguration.WARMING)
+    Executor pagesWarming() {
+        return Runnable::run;
     }
 
     @Bean
@@ -75,6 +82,19 @@ public class FixturePages {
     /** Nothing cached and nothing known, with the host up: the next read fetches. */
     public void cold() {
         transport.reset();
+        service.forget();
+        refresh.forget();
+    }
+
+    /**
+     * Nothing cached and nothing known, with one document answered changed. The
+     * change is in place before the cache is forgotten, because forgetting
+     * tells the open views, which read again, and the cache warms every
+     * advisory's document as it does, D-295.
+     */
+    public void coldWith(String path, String body) {
+        transport.reset();
+        transport.replace(path, body);
         service.forget();
         refresh.forget();
     }

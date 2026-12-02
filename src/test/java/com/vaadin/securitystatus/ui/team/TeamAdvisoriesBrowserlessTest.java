@@ -9,8 +9,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.html.Nav;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.securitystatus.data.model.CasesIndex.AdvisoryCatalogEntry;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.ui.customer.AdvisoriesTesting;
 import com.vaadin.securitystatus.ui.customer.AdvisoriesView;
@@ -72,6 +74,29 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
         Nav pills = $(Nav.class).withClassName("verdict-pills").single();
         assertThat(inRoutePanel(pills)).isTrue();
         assertThat(pills.getChildren()).isNotEmpty();
+    }
+
+    // ADV-07, D-295: the lines an advisory still reaches, counted and listed on hover, inside the internal shell only
+    @Test
+    void the_lines_column_counts_the_lines_the_answer_does_not_show_green() {
+        var view = navigate("findings/advisories", AdvisoriesView.class);
+        var grid = test(view.grid());
+        var lines = grid.getColumn("lines");
+        int spring = rowOf(view, "CVE-2016-1000027");
+        int noDocument = rowOf(view, "CVE-2019-10202");
+
+        assertThat(lines.isVisible()).isTrue();
+        assertThat(((Span) grid.getCellComponent(spring, "lines")).getText()).isEqualTo("2");
+        assertThat(lines.getTooltipGenerator().apply(rows(view.grid()).get(spring))).isEqualTo("23.6, 14.14");
+        assertThat(grid.getCellComponent(noDocument, "lines")).isNotInstanceOf(Span.class);
+        assertThat(lines.getTooltipGenerator().apply(rows(view.grid()).get(noDocument))).isNull();
+
+        var customer = navigate("advisories", AdvisoriesView.class);
+        assertThat(customer.grid().getColumnByKey("lines").isVisible()).isFalse();
+    }
+
+    private static int rowOf(AdvisoriesView view, String id) {
+        return rows(view.grid()).stream().map(AdvisoryCatalogEntry::cve).toList().indexOf(id);
     }
 
     private static boolean inRoutePanel(Component component) {

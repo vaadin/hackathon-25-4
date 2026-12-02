@@ -3,6 +3,7 @@ package com.vaadin.securitystatus.data;
 import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.concurrent.Executor;
 
 import org.springframework.beans.factory.ObjectProvider;
 
@@ -28,6 +29,8 @@ class DataConfiguration {
 
     /** The name a transport bean takes to stand in for the network. */
     static final String TRANSPORT = "pagesTransport";
+    /** Where the advisory documents are read when the index moves: a virtual thread, or the caller in tests. */
+    static final String WARMING = "pagesWarming";
 
     private final ObjectProvider<SecurityDataService> service;
 
@@ -52,8 +55,10 @@ class DataConfiguration {
     }
 
     @Bean
-    SecurityDataService securityDataService(PagesCache cache, PagesClient client, DataRefreshSignal refresh) {
-        return new SecurityDataService(cache, client, refresh, DataConfiguration::afterTheCurrentRequest);
+    SecurityDataService securityDataService(PagesCache cache, PagesClient client, DataRefreshSignal refresh,
+            @Qualifier(WARMING) ObjectProvider<Executor> warming) {
+        return new SecurityDataService(cache, client, refresh, DataConfiguration::afterTheCurrentRequest,
+                warming.getIfAvailable(() -> Thread::startVirtualThread));
     }
 
     /**

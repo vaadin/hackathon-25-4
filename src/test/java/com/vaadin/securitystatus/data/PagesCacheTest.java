@@ -71,7 +71,7 @@ class PagesCacheTest {
 
     private SecurityDataService serviceOver(ClientHttpRequestFactory transport) {
         var client = new PagesClient(FixtureTransport.BASE_URL, transport);
-        return new SecurityDataService(new PagesCache(client, clock), client, refresh, Runnable::run);
+        return new SecurityDataService(new PagesCache(client, clock), client, refresh, Runnable::run, Runnable::run);
     }
 
     // DAT-01

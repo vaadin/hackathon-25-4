@@ -2,8 +2,11 @@ package com.vaadin.securitystatus.data;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Pattern;
 
@@ -39,6 +42,9 @@ public class SecurityDataService {
 
     static final String INDEX = "cases/index.json";
 
+    /** How many advisory documents are fetched at once while the cache warms. */
+    static final int WARMING_AT_ONCE = 8;
+
     /** What a version or an advisory id may be made of, so neither can walk out of its directory. */
     private static final Pattern PATH_SEGMENT = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,99}");
 
@@ -46,13 +52,16 @@ public class SecurityDataService {
     private final PagesClient client;
     private final DataRefreshSignal refresh;
     private final Executor publisher;
+    private final Executor warming;
     private final AtomicReference<Instant> newest = new AtomicReference<>();
 
-    SecurityDataService(PagesCache cache, PagesClient client, DataRefreshSignal refresh, Executor publisher) {
+    SecurityDataService(PagesCache cache, PagesClient client, DataRefreshSignal refresh, Executor publisher,
+            Executor warming) {
         this.cache = cache;
         this.client = client;
         this.refresh = refresh;
         this.publisher = publisher;
+        this.warming = warming;
     }
 
     public CasesIndex index() {
@@ -144,7 +153,35 @@ public class SecurityDataService {
         if (before != null) {
             cache.expireAllExcept(INDEX);
         }
+        warmAdvisories(index);
         return true;
+    }
+
+    /**
+     * Reads every listed advisory's document in the background, so a list that
+     * shows something from each of them, the team's Lines column, D-295, finds
+     * them in the cache instead of fetching row by row.
+     */
+    private void warmAdvisories(CasesIndex index) {
+        List<String> ids = List.copyOf(index.advisories().keySet());
+        warming.execute(() -> {
+            var gate = new Semaphore(WARMING_AT_ONCE);
+            try (var each = Executors.newVirtualThreadPerTaskExecutor()) {
+                for (String id : ids) {
+                    gate.acquireUninterruptibly();
+                    each.execute(() -> {
+                        try {
+                            cve(id);
+                        } catch (DataUnreachableException failure) {
+                            LOG.debug("Not warmed: {}", id, failure);
+                        } finally {
+                            gate.release();
+                        }
+                    });
+                }
+            }
+            LOG.debug("Warmed {} advisory documents", ids.size());
+        });
     }
 
     /** Forgets what was read, for a test that needs a cold start. */

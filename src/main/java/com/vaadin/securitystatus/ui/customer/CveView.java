@@ -487,38 +487,31 @@ public final class CveView extends Composite<Div> implements BeforeEnterObserver
         Optional<VersionNumber> mineFixed = yours ? fix.map(CveRules.Fix::to) : Optional.empty();
 
         // Reported here, but every route is the Spring Boot an application declares: no Vaadin release moves it.
-        boolean throughBoot = CveRules.onlyThroughSpringBoot(advisory) && (said.filter("risk"::equals).isPresent()
-                || said.isEmpty() && status.filter("affected"::equals).isPresent());
+        CveRules.LineState lineState = CveRules.lineState(advisory, line);
+        boolean throughBoot = lineState == CveRules.LineState.THROUGH_BOOT;
         String state;
         String word;
         if (mineFixed.isPresent()) {
             // The headline's answer, on the card beside it, D-64.
             state = "fix_available";
             word = getTranslation("cve.word.fix");
-        } else if (throughBoot) {
-            state = "through_boot";
-            word = getTranslation("cve.line.word.boot");
-        } else if (said.filter("risk"::equals).isPresent()) {
-            state = "unresolved";
-            word = getTranslation("cve.word.affects");
-        } else if (said.filter("in_triage"::equals).isPresent()) {
-            state = "unresolved";
-            word = getTranslation("state.notAssessed");
-        } else if (said.isPresent()) {
-            state = "secure";
-            word = getTranslation("verdict.short." + said.get());
-        } else if (status.filter("fixed"::equals).isPresent()) {
-            state = "secure";
-            word = getTranslation("cve.line.word.fixed");
-        } else if (status.filter("clean"::equals).isPresent()) {
-            state = "secure";
-            word = getTranslation("cve.line.word.never");
-        } else if (status.filter("affected"::equals).isPresent()) {
-            state = "unresolved";
-            word = getTranslation("cve.line.word.reported");
         } else {
-            state = "unmeasured";
-            word = getTranslation("cve.line.word.unmeasured");
+            state = switch (lineState) {
+            case THROUGH_BOOT -> "through_boot";
+            case RISK, TRIAGE, REPORTED -> "unresolved";
+            case JUDGED_SAFE, FIXED, CLEAN -> "secure";
+            case UNMEASURED -> "unmeasured";
+            };
+            word = switch (lineState) {
+            case THROUGH_BOOT -> getTranslation("cve.line.word.boot");
+            case RISK -> getTranslation("cve.word.affects");
+            case TRIAGE -> getTranslation("state.notAssessed");
+            case JUDGED_SAFE -> getTranslation("verdict.short." + said.orElseThrow());
+            case FIXED -> getTranslation("cve.line.word.fixed");
+            case CLEAN -> getTranslation("cve.line.word.never");
+            case REPORTED -> getTranslation("cve.line.word.reported");
+            case UNMEASURED -> getTranslation("cve.line.word.unmeasured");
+            };
         }
 
         Optional<String> detail;
