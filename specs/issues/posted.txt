@@ -17,3 +17,5 @@
 26-combo-box-bind-value-before-items.md -> https://github.com/vaadin/flow-components/issues/10779
 27-logout-forwarded-prefix.md -> https://github.com/vaadin/flow/issues/27490
 28-aura-app-layout-inset.md -> https://github.com/vaadin/web-components/issues/13535
+29-hotswap-drops-extra-route.md -> https://github.com/vaadin/flow/issues/27610
+30-devloop-stale-bundled-stylesheet.md -> https://github.com/vaadin/flow/issues/27611
