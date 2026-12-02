@@ -5,6 +5,7 @@ import static com.vaadin.securitystatus.ui.common.Parts.decorative;
 import static com.vaadin.securitystatus.ui.common.Parts.notice;
 import static com.vaadin.securitystatus.ui.common.Parts.panelSection;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -103,6 +104,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     private @Nullable CasesIndex index;
     /** The followed lines each advisory still reaches, drawn only inside the internal shell, D-295. */
     private final Grid.Column<AdvisoryCatalogEntry> linesColumn;
+    /** The columns the team can sort by, D-296. */
+    private final List<Grid.Column<AdvisoryCatalogEntry>> sortable = new ArrayList<>();
 
     public AdvisoriesView(SecurityDataService data, DataRefreshSignal refresh, LookupState lookup) {
         this.data = data;
@@ -136,12 +139,13 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
      * The search field and the verdict pills, moved out of the page into the
      * internal shell's left panel, D-282, D-285. The customer shell never asks,
      * so there they stay above the list. The heading row goes too, H2 and
-     * aside, and the Lines column comes in, D-295.
+     * aside, the Lines column comes in, D-295, and the columns sort, D-296.
      */
     @Override
     public Component drawerContent() {
         heading.setVisible(false);
         linesColumn.setVisible(true);
+        sortable.forEach(column -> column.setSortable(true));
         return css(new Div(panelSection(getTranslation("advisories.panel.search"), searchBox),
                 panelSection(getTranslation("advisories.panel.verdict"), pills)), "explorer-panel");
     }
@@ -163,10 +167,13 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         // Flow keeps this view across the two addresses, so the filters the internal shell took
         // come back into the page at /advisories. Inside the shell they stay in its panel: a pill
         // followed there keeps the same layout, which is not asked for the panel again, D-282.
-        // The heading row and the Lines column go back to the customer's list the same way, D-295.
+        // The heading row, the Lines column and the fixed order go back to the customer's list the same way,
+        // D-295, D-296.
         if (!event.getLocation().getPath().startsWith("findings/")) {
             heading.setVisible(true);
             linesColumn.setVisible(false);
+            sortable.forEach(column -> column.setSortable(false));
+            grid.sort(null);
             for (Component filter : List.of(searchBox, pills)) {
                 if (filter.getParent().filter(getContent()::equals).isEmpty()) {
                     getContent().addComponentAtIndex(getContent().indexOf(total), filter);
@@ -239,7 +246,9 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
 
         labels = index.labels();
         this.index = index;
-        grid.setItems(query -> rows.stream().skip(query.getOffset()).limit(query.getLimit()), query -> rows.size());
+        // Sorted by the column the team picked, D-296, else in the list's own order: the sort is stable.
+        grid.setItems(query -> rows.stream().sorted(query.getSortingComparator().orElse((one, other) -> 0))
+                .skip(query.getOffset()).limit(query.getLimit()), query -> rows.size());
     }
 
     /** A pill is a real link writing the flag, so it can be opened in a new tab and the back button undoes it. */
@@ -308,19 +317,24 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         grid.addThemeVariants(GridVariant.ROW_STRIPES, GridVariant.WRAP_CELL_CONTENT);
         grid.addComponentColumn(this::idCell).setHeader(getTranslation("advisories.col.id")).setKey("id")
                 .setAutoWidth(true).setFlexGrow(0);
-        grid.addComponentColumn(this::severityCell).setHeader(getTranslation("advisories.col.severity"))
-                .setKey("severity").setAutoWidth(true).setFlexGrow(0);
-        grid.addComponentColumn(this::ownerCell).setHeader(getTranslation("advisories.col.owner")).setKey("owner")
-                .setAutoWidth(true).setFlexGrow(0);
-        grid.addComponentColumn(this::packagesCell).setHeader(getTranslation("advisories.col.package"))
-                .setKey("package").setFlexGrow(1);
+        sortable.add(grid.addComponentColumn(this::severityCell).setHeader(getTranslation("advisories.col.severity"))
+                .setKey("severity").setAutoWidth(true).setFlexGrow(0).setComparator(AdvisoryRules.BY_SEVERITY));
+        sortable.add(grid.addComponentColumn(this::ownerCell).setHeader(getTranslation("advisories.col.owner"))
+                .setKey("owner").setAutoWidth(true).setFlexGrow(0).setComparator(AdvisoryRules.BY_OWNER));
+        sortable.add(grid.addComponentColumn(this::packagesCell).setHeader(getTranslation("advisories.col.package"))
+                .setKey("package").setFlexGrow(1).setComparator(AdvisoryRules.BY_PACKAGE));
+        // Most lines first when sorted descending; a row with no document counts below one with none.
         var lines = grid.addComponentColumn(this::linesCell).setHeader(getTranslation("advisories.col.lines"))
                 .setKey("lines").setAutoWidth(true).setFlexGrow(0)
+                .setComparator(row -> linesReached(row).map(List::size).orElse(-1))
                 .setTooltipGenerator(row -> linesReached(row).filter(reached -> !reached.isEmpty())
                         .map(reached -> String.join(", ", reached)).orElse(null));
         lines.setVisible(false);
-        grid.addComponentColumn(this::verdictCell).setHeader(getTranslation("advisories.col.verdict"))
-                .setKey("verdict").setAutoWidth(true).setFlexGrow(0);
+        sortable.add(lines);
+        sortable.add(grid.addComponentColumn(this::verdictCell).setHeader(getTranslation("advisories.col.verdict"))
+                .setKey("verdict").setAutoWidth(true).setFlexGrow(0).setComparator(AdvisoryRules.BY_VERDICT));
+        // Sorting is the team's, D-296: the customer's list keeps the prototype's fixed order.
+        sortable.forEach(column -> column.setSortable(false));
         grid.addItemClickListener(click -> openCve(click.getItem().cve(), ""));
         return lines;
     }

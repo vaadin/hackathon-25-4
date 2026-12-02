@@ -2,6 +2,8 @@ package com.vaadin.securitystatus.ui.team;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -11,7 +13,9 @@ import com.vaadin.flow.component.HasStyle;
 import com.vaadin.flow.component.html.Nav;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.provider.SortDirection;
 import com.vaadin.flow.router.RouterLink;
+import com.vaadin.securitystatus.customer.AdvisoryRules;
 import com.vaadin.securitystatus.data.model.CasesIndex.AdvisoryCatalogEntry;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.ui.customer.AdvisoriesTesting;
@@ -96,6 +100,24 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
 
         var customer = navigate("advisories", AdvisoriesView.class);
         assertThat(customer.grid().getColumnByKey("lines").isVisible()).isFalse();
+    }
+
+    // ADV-08, D-296: the team's list sorts by its columns; the customer's keeps its fixed order
+    @Test
+    void the_team_sorts_the_list_by_its_columns() {
+        var view = navigate("findings/advisories", AdvisoriesView.class);
+        var grid = test(view.grid());
+
+        grid.sortByColumn("lines", SortDirection.DESCENDING);
+        assertThat(grid.getRow(0).cve()).isEqualTo("CVE-2026-45292");
+
+        grid.sortByColumn("verdict", SortDirection.ASCENDING);
+        assertThat(AdvisoryRules.listed(grid.getRow(0))).contains("risk");
+        assertThat(AdvisoryRules.listed(grid.getRow(grid.size() - 1))).isNotEqualTo(Optional.of("risk"));
+
+        var customer = navigate("advisories", AdvisoriesView.class);
+        assertThat(customer.grid().getColumns()).noneMatch(column -> column.isSortable());
+        assertThat(customer.grid().getSortOrder()).isEmpty();
     }
 
     private static int rowOf(AdvisoriesView view, String id) {

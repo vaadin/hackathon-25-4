@@ -42,6 +42,31 @@ public final class AdvisoryRules {
         return rows;
     }
 
+    // The orders a column of the team's list sorts by, D-296. Ascending puts the most pressing first and
+    // what the index leaves unestablished last; the grid keeps the list's own order between equals.
+
+    /** Worst severity first, an unknown one last. */
+    public static final Comparator<AdvisoryCatalogEntry> BY_SEVERITY = Comparator
+            .comparingInt(row -> Severity.rank(row.severity()));
+
+    /** Vaadin's fixes, then the dependencies', then the ones nobody established. */
+    public static final Comparator<AdvisoryCatalogEntry> BY_OWNER = Comparator
+            .comparingInt(row -> rankIn(List.of("vaadin", "upstream"), row.fixOwner()));
+
+    /** The first package, alphabetically, ignoring case; a row with none last. */
+    public static final Comparator<AdvisoryCatalogEntry> BY_PACKAGE = Comparator.comparing(
+            row -> row.packages().stream().findFirst().map(name -> name.toLowerCase(Locale.ROOT)).orElse(null),
+            Comparator.nullsLast(Comparator.naturalOrder()));
+
+    /** The verdicts in the pills' order, real risk first; a row with none last. */
+    public static final Comparator<AdvisoryCatalogEntry> BY_VERDICT = Comparator
+            .comparingInt(row -> rankIn(VERDICTS, listed(row)));
+
+    private static int rankIn(List<String> order, Optional<String> word) {
+        int rank = word.map(order::indexOf).orElse(-1);
+        return rank < 0 ? order.size() : rank;
+    }
+
     /** A verdict the address may name: one of the closed vocabulary, else nothing, so everything is shown. */
     public static Optional<String> verdict(Optional<String> asked) {
         return asked.map(String::strip).filter(VERDICTS::contains);

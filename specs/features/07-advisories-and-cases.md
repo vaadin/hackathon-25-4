@@ -18,6 +18,7 @@ Laid out as the live prototype lays it out, compared in `specs/reviews/prototype
 - A field "Id, package or verdict", short enough for the left panel, D-291, with a magnifying glass and a clear button narrows the list, D-285, as the verdict queue's field does, D-280. It filters as the reader types, after a short pause, and the address follows as `?q`, beside `?verdict`, without a navigation; the pills keep it. A row stays when the words appear, ignoring case, in its id, its severity, one of its packages, modules or origins, or the words of its listed verdict. It narrows the list only: the pills and the line under them still count without the words. Under the field, "N advisories of M match X." or "No advisory matches X.", M being the rows the pill leaves; with nothing typed that line is not drawn. The prototype has the same field over its list.
 - Inside the team's shell the search field and the verdict pills leave the page for the left panel, under the destinations, as "Find an advisory" and "Verdict", D-282, D-285, and the heading row is dropped, the H2 because the shell's bar already titles the page and the aside because the count under the tip already counts. At `/advisories` they stay above the list.
 - Inside the team's shell a column "Lines" after the packages counts the followed lines this advisory still reaches: those whose card on the answer by advisory is not green, that is a risk, through Spring Boot, in triage, or reported with no verdict, D-295. Hovering the count lists those lines, newest first, without opening the row. The count comes from the advisory's own document, `cases/cve/<id>.json`, read through the cache, which warms every listed advisory's document when the index moves; the count sits in a ball that stretches with a second digit. An advisory that reaches no line draws nothing and has no hover, D-295, and a row whose document is not there yet has an empty cell too, rule 4. At `/advisories` the column is not drawn.
+- Inside the team's shell severity, who fixes it, package, lines and verdict sort from their headers, D-296: worst severity, Vaadin's fixes, the first package alphabetically, the fewest lines and real risk first, ascending, with what the index leaves unestablished last; descending reverses it. Between equal rows the list keeps its own order. At `/advisories` the order is fixed, as in the prototype.
 - A context menu per row through `GridContextMenu` with dynamic content: copy the id, open the record at cve.org or GitHub, and "Ask about <id>", which opens the answer for the id, or "Ask about <id> on my version" when the reader already gave a version, which opens the answer on it, P-14, D-230. Dynamic because the record link depends on the row. Not in the prototype, kept, D-193.
 
 ### Cases
@@ -48,6 +49,8 @@ Laid out as the live prototype's `#cases` lays it out, compared in `specs/review
 
 - [x] Inside the team's shell the Lines column counts the lines that are not green on the answer by advisory and lists them on hover, D-295
 
+- [x] Inside the team's shell severity, who fixes it, package, lines and verdict sort; the customer's list does not, D-296
+
 ### AC2: The context menu acts
 - [x] Copy id fills the clipboard
 - [x] The record link matches the row's advisory
@@ -64,6 +67,7 @@ Laid out as the live prototype's `#cases` lays it out, compared in `specs/review
 | ADV-03 | A row's context menu | Opening it | The items name the row's id and record host | browserless | `AdvisoriesBrowserlessTest` |
 | ADV-06 | The index fixture | Opening `/advisories?q=` with a package, an id, then words nothing carries | Only the rows that carry the words, the count line, the pills keeping `?q` | browserless | `AdvisoriesBrowserlessTest` |
 | ADV-07 | The index fixture and the advisory documents | Opening `/findings/advisories`, then `/advisories` | CVE-2016-1000027 counts the lines its answer does not show green and its tooltip lists them; a row that reaches no line and a row with no document have empty cells and no tooltip; the customer page has no Lines column | browserless | `TeamAdvisoriesBrowserlessTest` |
+| ADV-08 | The index fixture and the advisory documents | Sorting `/findings/advisories` by lines descending, by verdict, then opening `/advisories` | The advisory reaching most lines first; real risk rows first; no sortable column on the customer page | browserless | `TeamAdvisoriesBrowserlessTest` |
 | ADV-04 | The cases fixture | Opening `/cases` | Three groups, counts, See one links resolve | browserless | `CasesBrowserlessTest` |
 | ADV-05 | A case id with a live example | Opening `/cases/<id>` | Its example's screen opens | browserless | `CasesBrowserlessTest` |
 
