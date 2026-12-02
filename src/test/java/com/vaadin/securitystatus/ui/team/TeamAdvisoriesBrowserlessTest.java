@@ -84,12 +84,15 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
         var lines = grid.getColumn("lines");
         int spring = rowOf(view, "CVE-2016-1000027");
         int noDocument = rowOf(view, "CVE-2019-10202");
+        int noLine = rowOf(view, "CVE-2019-25028");
 
         assertThat(lines.isVisible()).isTrue();
         assertThat(((Span) grid.getCellComponent(spring, "lines")).getText()).isEqualTo("2");
         assertThat(lines.getTooltipGenerator().apply(rows(view.grid()).get(spring))).isEqualTo("23.6, 14.14");
         assertThat(grid.getCellComponent(noDocument, "lines")).isNotInstanceOf(Span.class);
         assertThat(lines.getTooltipGenerator().apply(rows(view.grid()).get(noDocument))).isNull();
+        assertThat(grid.getCellComponent(noLine, "lines")).isNotInstanceOf(Span.class);
+        assertThat(lines.getTooltipGenerator().apply(rows(view.grid()).get(noLine))).isNull();
 
         var customer = navigate("advisories", AdvisoriesView.class);
         assertThat(customer.grid().getColumnByKey("lines").isVisible()).isFalse();

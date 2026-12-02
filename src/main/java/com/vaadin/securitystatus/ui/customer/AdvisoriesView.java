@@ -316,7 +316,8 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
                 .setKey("package").setFlexGrow(1);
         var lines = grid.addComponentColumn(this::linesCell).setHeader(getTranslation("advisories.col.lines"))
                 .setKey("lines").setAutoWidth(true).setFlexGrow(0)
-                .setTooltipGenerator(row -> linesReached(row).map(reached -> String.join(", ", reached)).orElse(null));
+                .setTooltipGenerator(row -> linesReached(row).filter(reached -> !reached.isEmpty())
+                        .map(reached -> String.join(", ", reached)).orElse(null));
         lines.setVisible(false);
         grid.addComponentColumn(this::verdictCell).setHeader(getTranslation("advisories.col.verdict"))
                 .setKey("verdict").setAutoWidth(true).setFlexGrow(0);
@@ -325,13 +326,13 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
     }
 
     /**
-     * How many followed lines the advisory still reaches, its lines listed on
-     * hover. Rule 4: no document for the advisory, no element in the cell,
-     * never a zero nobody measured.
+     * How many followed lines the advisory still reaches, in a ball, its lines
+     * listed on hover. None reached draws nothing, D-295, and neither does an
+     * advisory with no document, rule 4.
      */
     private @Nullable Component linesCell(AdvisoryCatalogEntry row) {
-        return linesReached(row).map(reached -> css(new Span(String.valueOf(reached.size())), "advisory-lines"))
-                .orElse(null);
+        return linesReached(row).filter(reached -> !reached.isEmpty())
+                .map(reached -> css(new Span(String.valueOf(reached.size())), "advisory-lines")).orElse(null);
     }
 
     private Optional<List<String>> linesReached(AdvisoryCatalogEntry row) {
