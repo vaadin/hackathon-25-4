@@ -13,7 +13,7 @@ Each issue is opened in the repository that owns the module, and every one of th
 | 25.4 | <https://github.com/vaadin/platform/issues/9642> |
 | 25.3, for reference | <https://github.com/vaadin/platform/issues/9204> |
 
-In the tracker the hackathon issues are a checklist under a `## Hackathon` heading, one `- [ ] <url>` line each. `post.sh` appends the line, and adds the heading the first time.
+In the tracker the hackathon issues are a checklist under `## Hackathon`, in the subsection of their area, `### Flow`, `### Design System` or `### Copilot`, and the `PiT 25.4:` ones under `## PiT`, one `- [ ] <url>` line each. `post.sh` adds the line.
 
 ## When a finding is drafted
 
@@ -59,13 +59,13 @@ The smallest project that shows the behaviour, zipped into `projects/`. A findin
 - One zip can serve several drafts. Name it for the subject, not for one draft.
 - Built and run in a scratch directory outside the repository, then zipped: `(cd <scratch>/NN-name && zip -r -X <repo>/specs/issues/projects/NN-name.zip pom.xml src/main/java src/main/resources)`, adding `src/test/java` when the reproduction is a test. Never zip `src` whole: running the project makes Vaadin write a development bundle and generated frontend files into it, five megabytes of them. `.gitignore` here refuses an unzipped copy.
 
-The draft links its zip by full commit SHA, written as the placeholder `COMMIT_SHA`:
+The draft links its zip with the placeholder `COMMIT_SHA`:
 
 ```
 https://github.com/vaadin/hackathon-25-4/raw/COMMIT_SHA/specs/issues/projects/NN-name.zip
 ```
 
-A SHA rather than a branch, so the link keeps working when the branch moves, and a zip rather than a directory, because a reader wants one file and one command. `post.sh` substitutes the SHA of `HEAD` when it posts. A GitHub issue cannot carry an attachment through the API, which is why the zip lives in this repository. A screenshot a draft refers to goes beside the zips as a `.png` for the same reason.
+That link is only how the draft names its file. A GitHub issue cannot carry an attachment through the API, so the files issues link live in the `pit-issues` branch of vaadin/platform, beside the `Platform X.Y PiT Issues` trackers, one folder per issue: `25.4/<repo>-<number>/`. `post.sh` creates the issue, commits its files to that folder, and rewrites its links to `https://github.com/vaadin/platform/raw/<sha>/25.4/<repo>-<number>/<file>`. By SHA, so a link never moves, and a zip rather than a directory, because a reader wants one file and one command. A screenshot a draft refers to goes beside the zips as a `.png` and is linked the same way. The branch holds no drafts, and a ruleset keeps it from being deleted or rewritten. On 2026-12-02 every link the issues of the 25.3 and 25.4 hackathons had into this repository and hackathon-25-3 moved there.
 
 **Running the reproducer is part of writing the draft.** The Reproduce section states what the run printed, not what the row claimed. If the reproducer disagrees with the row, the row is wrong: correct it and record the finding under Corrected or Withdrawn below.
 
@@ -104,7 +104,7 @@ In 25.3 ten issues were transferred by triage after posting, most of them compon
 ./specs/issues/post.sh --confirm  # creates the issues and the comments
 ```
 
-It refuses to send while the working tree is dirty, while a zip a draft links is missing from `HEAD`, or while `HEAD` is on no remote branch. Any of the three turns the one useful link in the issue into a 404. For each row whose status is `ready` it strips the header, substitutes the SHA, prefixes the title, creates the issue or the comment, appends the issue to the tracker, and writes the link to `posted.txt`.
+It needs the worktree of the `pit-issues` branch, `~/Github/platform/PiT/pit-issues` unless `PIT_ISSUES` names another, and refuses to send while that worktree has uncommitted changes or a file a draft links is missing from `projects/`. For each row whose status is `ready` it strips the header, prefixes the title, creates the issue or the comment, commits the files it links to `pit-issues`, rewrites the links to that commit, lists the issue in the tracker, `PiT 25.4:` ones under `## PiT` and the others under `## Hackathon` in the subsection of their area, and writes the link to `posted.txt`.
 
 After posting: the link goes at the end of the finding's feedback row and into the `TO-POST.md` row, whose status becomes `posted`. A finding with no link is a finding nobody outside this repository has seen.
 
