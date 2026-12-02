@@ -87,10 +87,12 @@ public final class AdvisoryRules {
     /**
      * The origins the team's list narrows to, D-297, in the panel's order:
      * every advisory the Spring Boot an application declares brings, alone or
-     * beside Vaadin; those it alone brings; and those Vaadin brings, a Vaadin
-     * product that needs Spring included.
+     * beside Vaadin; those it alone brings; those both bring, so dropping Spring
+     * Boot does not drop them; and those Vaadin brings, a Vaadin product that
+     * needs Spring included. Spring Boot is the sum of the two after it.
      */
-    public static final List<String> ORIGINS = List.of("spring-boot", "spring-boot-only", "vaadin");
+    public static final List<String> ORIGINS = List.of("spring-boot", "spring-boot-only", "vaadin-and-spring-boot",
+            "vaadin");
 
     /** An origin the address may name: one of {@link #ORIGINS}, else nothing, so every origin is shown. */
     public static Optional<String> origin(Optional<String> asked) {
@@ -100,10 +102,13 @@ public final class AdvisoryRules {
     /** Whether the row arrives by the origin. */
     public static boolean from(AdvisoryCatalogEntry row, String origin) {
         List<String> origins = row.origins();
+        boolean boot = origins.contains("spring-boot");
+        boolean vaadin = origins.contains("vaadin") || origins.contains("vaadin-spring-only");
         return switch (origin) {
-        case "spring-boot" -> origins.contains("spring-boot");
-        case "spring-boot-only" -> !origins.isEmpty() && origins.stream().allMatch("spring-boot"::equals);
-        case "vaadin" -> origins.contains("vaadin") || origins.contains("vaadin-spring-only");
+        case "spring-boot" -> boot;
+        case "spring-boot-only" -> boot && origins.stream().allMatch("spring-boot"::equals);
+        case "vaadin-and-spring-boot" -> boot && vaadin;
+        case "vaadin" -> vaadin;
         default -> false;
         };
     }

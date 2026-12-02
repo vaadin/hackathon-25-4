@@ -145,6 +145,9 @@ class TeamAdvisoriesBrowserlessTest extends AdvisoriesTesting {
         view = navigate("findings/advisories?origin=spring-boot-only", AdvisoriesView.class);
         assertThat(test(view.grid()).size()).isEqualTo(124);
 
+        view = navigate("findings/advisories?origin=vaadin-and-spring-boot", AdvisoriesView.class);
+        assertThat(test(view.grid()).size()).isEqualTo(41);
+
         view = navigate("findings/advisories", AdvisoriesView.class);
         assertThat(viaBoot((Component) test(view.grid()).getCellComponent(rowOf(view, "CVE-2019-10202"), "package")))
                 .isFalse();

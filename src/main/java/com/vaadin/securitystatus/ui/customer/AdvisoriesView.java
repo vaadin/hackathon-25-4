@@ -245,8 +245,13 @@ public final class AdvisoriesView extends Composite<Div> implements BeforeEnterO
         List<AdvisoryCatalogEntry> byVerdict = AdvisoryRules.filtered(all, shown);
         originPills.add(originPill(getTranslation("advisories.pill.all"), byVerdict.size(), Optional.empty(),
                 from.isEmpty()));
-        AdvisoryRules.originCounts(byVerdict).forEach((word, count) -> originPills.add(originPill(
-                getTranslation("advisories.origin." + word), count, Optional.of(word), from.filter(word::equals).isPresent())));
+        AdvisoryRules.originCounts(byVerdict).forEach((word, count) -> {
+            var pill = originPill(getTranslation("advisories.origin." + word), count, Optional.of(word),
+                    from.filter(word::equals).isPresent());
+            // The short words complete "Arrives through"; the whole sentence is on hover, D-297.
+            Tooltip.forComponent(pill).setText(getTranslation("advisories.origin." + word + ".tip"));
+            originPills.add(pill);
+        });
         pills.add(pill(getTranslation("advisories.pill.all"), byOrigin.size(), Optional.empty(), shown.isEmpty()));
         counts.forEach((word, count) -> {
             var pill = pill(pillWords(index, word), count, Optional.of(word), shown.filter(word::equals).isPresent());
