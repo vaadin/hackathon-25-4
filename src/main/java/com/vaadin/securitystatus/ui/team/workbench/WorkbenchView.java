@@ -82,7 +82,6 @@ import com.vaadin.securitystatus.ui.common.DrawerContent;
 import com.vaadin.securitystatus.ui.common.nav.Address;
 import com.vaadin.securitystatus.ui.common.nav.QueryFlag;
 import com.vaadin.securitystatus.ui.team.InternalLayout;
-import com.vaadin.securitystatus.ui.team.explorer.ReleaseView;
 
 import jakarta.annotation.security.RolesAllowed;
 
@@ -210,7 +209,7 @@ public final class WorkbenchView extends Composite<Div> implements BeforeEnterOb
         panel.addClassName("explorer-panel");
         panel.add(panelSection(getTranslation("workbench.panel.search"), search, matching),
                 panelSection(getTranslation("workbench.panel.series"), filter));
-        getContent().add(ReleaseView.back(), outage, lead, hint, queue, formDock, summaryFold, footer, draftsSection());
+        getContent().add(outage, lead, hint, queue, formDock, summaryFold, footer, draftsSection());
 
         var generatedAt = refresh.generatedAt();
         Signal<Optional<VerdictQueue>> read = Signal.computed(() -> {

@@ -83,6 +83,27 @@ vaadin-app-layout.internal-shell:not([overlay])::part(drawer) {
     min-width: 0;
 }
 
+/* The customer pages the team reads in its own shell, D-237: the same padding as the other internal
+   pages, and the answer by advisory takes the whole width the panel leaves it. */
+.internal-route > :is(.advisories-view, .cve-view) {
+    padding: 1.5rem;
+    box-sizing: border-box;
+}
+
+.internal-route > .cve-view .version-body {
+    max-width: none;
+}
+
+/* The advisories list at the verdict queue's size, so the two lists of the team read alike. */
+.internal-route > .advisories-view :is(.section-tip, .advisories-total, .advisories-grid) {
+    font-size: 14px;
+}
+
+.internal-route > .advisories-view .owner-chip {
+    --vaadin-badge-font-size: 11.5px;
+    --vaadin-badge-font-weight: 600;
+}
+
 /* A team member on the customer pages: the team's navigation beside the customer column, D-253.
    Below a narrow window it gives the room back to the answer; the shield in the bar still leads home. */
 .customer-team-body {
