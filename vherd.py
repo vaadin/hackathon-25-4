@@ -300,7 +300,8 @@ def init(project):
 # doctor
 
 def doctor(project):
-    found = []   # (level, text): level is 'error' (blocks), 'warn' (should fix) or 'info'
+    # (level, text): 'error' blocks, 'warn' is the app's to fix, 'drift' is v-herd's to change, 'info'
+    found = []
 
     def note(level, text):
         found.append((level, text))
@@ -437,7 +438,7 @@ def doctor(project):
         drift.append(f'Dockerfile {dockerfile_set.group(1) if dockerfile_set else "Dockerfile"} on v-herd, '
                      f'{conf["dockerfile"]} in vherd.conf')
     for d in drift:
-        note('warn', d)
+        note('drift', d)
     for r in recreate:
         note('error', r)
     note('info', 'not visible from Jenkins: runtime memory, env vars, timeouts. Compare them in the admin '
@@ -479,12 +480,12 @@ def doctor(project):
 
 
 def report(found, state, next_step):
-    marks = {'error': 'x', 'warn': '!', 'info': '-'}
+    marks = {'error': 'x', 'warn': '!', 'drift': '!', 'info': '-'}
     for level, text in found:
         print(f'{marks[level]} {text}')
     print(f'STATE: {state}')
     # The app's own files come first: the admin and the build read them from git.
-    files = [t for level, t in found if level != 'info' and ('on v-herd' not in t) and
+    files = [t for level, t in found if level in ('error', 'warn') and
              not t.startswith(('Jenkins not readable', 'this repository is on v-herd'))]
     if files and state in ('REAPPLY', 'UP_NEEDS_FIXES', 'PENDING_BUILD', 'NEEDS_PUSH', 'DOWN', 'BUILD_FAILED'):
         print('NEXT: 1. fix the ! and x lines in the app, commit and push')
