@@ -277,6 +277,38 @@ class PagesCacheTest {
         assertThat(host.requestsFor(VERSION)).hasSize(1);
     }
 
+    // DAT-09
+    @Test
+    void revalidating_everything_reads_a_document_corrected_without_a_new_generated_at() {
+        service.revalidate();
+        VersionAnswer before = service.version(MEASURED).orElseThrow();
+        host.replace(VERSION, host.fixture(VERSION).replace("\"findings\":135", "\"findings\":134"));
+
+        assertThat(service.revalidateAll()).contains(FixturePages.PINNED_GENERATED_AT);
+        VersionAnswer after = service.version(MEASURED).orElseThrow();
+
+        assertThat(before.findings()).isEqualTo(135);
+        assertThat(after.findings()).isEqualTo(134);
+        assertThat(host.requestsFor(INDEX)).extracting(Request::status).containsExactly(200, 304);
+        assertThat(host.requestsFor(VERSION)).extracting(Request::status).containsExactly(200, 200);
+        assertThat(refresh.generatedAt().peek()).isEqualTo(FixturePages.PINNED_GENERATED_AT);
+    }
+
+    // DAT-10
+    @Test
+    void revalidating_everything_against_a_dead_upstream_keeps_every_answer() {
+        service.revalidate();
+        CasesIndex index = service.index();
+        VersionAnswer answer = service.version(MEASURED).orElseThrow();
+        host.goDown();
+
+        assertThat(service.revalidateAll()).isEmpty();
+
+        assertThat(service.index()).isSameAs(index);
+        assertThat(service.version(MEASURED)).containsSame(answer);
+        assertThat(host.requestsFor(VERSION)).extracting(Request::status).containsExactly(200, 0);
+    }
+
     @Test
     void a_generated_at_that_moves_backwards_is_trusted() {
         service.revalidate();

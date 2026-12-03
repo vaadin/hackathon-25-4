@@ -89,6 +89,19 @@ final class PagesCache {
         missing.clear();
     }
 
+    /**
+     * Makes every entry due for revalidation, D-299. Nothing is dropped, so
+     * each keeps answering if the host cannot be reached.
+     */
+    void expireAll() {
+        expireAllExcept("");
+    }
+
+    /** False from a failed fetch until the next one that reaches the host. */
+    boolean reachable() {
+        return !failing.get();
+    }
+
     void clear() {
         entries.clear();
         missing.clear();

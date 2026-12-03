@@ -10,7 +10,7 @@ The layout follows the prototype, compared past its gate on 2026-11-22 in `specs
 
 - The customer shell draws it, so every customer route gets it from one place: the H1 Security status, then the purpose, "Find out whether your Vaadin version is safe, and what to do if it isn't. Every supported version is scanned continuously and every finding is reviewed by the Vaadin team.", transcribed from the prototype, then the lookup, D-169, D-164.
 - Home has no title heading of its own. Its sections are H2s, "Supported versions at a glance" and "Recently reviewed", and the pointer's title is an H3. The answers by version, by CVE and to a scanner report carry their title, "Vaadin X", the ids asked, or "Scanner report", as an H2 kept for screen readers and visually hidden, D-270. The advisories and cases views draw the prototype's own H2, "Every advisory we have measured" and "Every case, with a real example"; their titles, All advisories and Every case, are only the trail's leaf and the document title.
-- The app bar's trail reads Vaadin, My account, Security status, then the leaf; My account and Security status lead home. The measured chip carries the hover sentence "These are the real measurements of that date, not sample data", D-162, D-163.
+- The app bar's trail reads Vaadin, My account, Security status, then the leaf; My account and Security status lead home. The measured chip reads the index's `generated_at` to the minute in UTC, "Measured 2026-11-21 10:13 UTC", and carries the hover sentence "These are the real measurements of that date, not sample data", D-162, D-163.
 - The prototype's Enterprise chip is not drawn: nothing published says what a reader subscribes to, a data need in `specs/FEEDBACK-25.4.md`.
 
 ## Behaviour

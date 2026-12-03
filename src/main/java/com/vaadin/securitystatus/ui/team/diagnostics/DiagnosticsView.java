@@ -1,6 +1,7 @@
 package com.vaadin.securitystatus.ui.team.diagnostics;
 
 import static com.vaadin.securitystatus.ui.common.Parts.css;
+import static com.vaadin.securitystatus.ui.common.Parts.notice;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -18,6 +19,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.Composite;
@@ -35,6 +38,7 @@ import com.vaadin.flow.component.html.TableRow;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.menubar.MenuBar;
 import com.vaadin.flow.component.menubar.MenuBarVariant;
+import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.page.ExtendedClientDetails;
 import com.vaadin.flow.component.page.WebStorage;
 import com.vaadin.flow.router.Menu;
@@ -42,7 +46,9 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.signals.Signal;
 import com.vaadin.flow.signals.local.ValueSignal;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 import com.vaadin.securitystatus.data.DataRefreshSignal;
+import com.vaadin.securitystatus.data.SecurityDataService;
 import com.vaadin.securitystatus.security.CspViolations;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.HandlerCount;
@@ -62,13 +68,17 @@ import jakarta.annotation.security.RolesAllowed;
  * now, the policy violations browsers reported, and the
  * reader's own browser as the extended client details describe it.
  * Every panel is bound to a shared signal, so another session's navigation
- * moves the numbers here without a reload. There is no refresh button.
+ * moves the numbers here without a reload. There is no refresh button for
+ * the view; the one button that asks for something again asks the publisher
+ * for the data, D-299.
  */
 @Route(value = "diagnostics", layout = InternalLayout.class)
 @PageTitle("diagnostics.title")
 @Menu(order = 3, title = "diagnostics.title")
 @RolesAllowed(Roles.SECURITY)
 public final class DiagnosticsView extends Composite<Div> {
+
+    private static final Logger LOG = LoggerFactory.getLogger(DiagnosticsView.class);
 
     /** How many minutes of request timings the table shows, newest first. */
     static final int MINUTES_SHOWN = 10;
@@ -150,7 +160,8 @@ public final class DiagnosticsView extends Composite<Div> {
     private final ValueSignal<@Nullable ExtendedClientDetails> client = new ValueSignal<>(null);
     private final ValueSignal<int[]> viewport = new ValueSignal<>(new int[0]);
 
-    public DiagnosticsView(DiagnosticsCounters counters, CspViolations violations, DataRefreshSignal refresh) {
+    public DiagnosticsView(DiagnosticsCounters counters, CspViolations violations, DataRefreshSignal refresh,
+            SecurityDataService data, AuthenticationContext authentication) {
         addClassName("diagnostics-view");
 
         var since = css(new Paragraph(), "diagnostics-since");
@@ -164,7 +175,8 @@ public final class DiagnosticsView extends Composite<Div> {
 
         builders.put(Card.NAVIGATIONS, widget -> navigationsPanel(counters.navigations()));
         builders.put(Card.REQUESTS, widget -> requestsPanel(counters.requests()));
-        builders.put(Card.SESSIONS, widget -> sessionsPanel(counters.sessions(), refresh.generatedAt()));
+        builders.put(Card.SESSIONS,
+                widget -> sessionsPanel(counters.sessions(), refresh.generatedAt(), data, authentication));
         builders.put(Card.CLIENT, widget -> clientPanel());
         builders.put(Card.POLICY, widget -> policyPanel(violations, widget));
 
@@ -377,16 +389,45 @@ public final class DiagnosticsView extends Composite<Div> {
         return section;
     }
 
-    private Section sessionsPanel(Signal<Long> sessions, Signal<@Nullable Instant> generatedAt) {
+    private Section sessionsPanel(Signal<Long> sessions, Signal<@Nullable Instant> generatedAt,
+            SecurityDataService data, AuthenticationContext authentication) {
         Section section = panel("sessions");
         var now = css(new Paragraph(), "diagnostics-sessions-now");
         now.bindText(sessions.map(count -> getTranslation(
                 count == 1 ? "diagnostics.sessions.one" : "diagnostics.sessions.many", count)));
-        var data = css(new Paragraph(), "diagnostics-data");
-        data.bindText(generatedAt.map(at -> at == null ? getTranslation("diagnostics.data.unread")
+        var measured = css(new Paragraph(), "diagnostics-data");
+        measured.bindText(generatedAt.map(at -> at == null ? getTranslation("diagnostics.data.unread")
                 : getTranslation("diagnostics.data.measured", AT.format(at))));
-        section.add(now, note("diagnostics.sessions.signIn"), data);
+        section.add(now, note("diagnostics.sessions.signIn"),
+                css(new Div(measured, revalidateButton(data, authentication)), "diagnostics-data-row"));
         return section;
+    }
+
+    /**
+     * Asks the publisher again for every document read, for one corrected on
+     * the site without a new {@code generated_at}, D-299. It waits for the
+     * index on the request thread, a few hundred milliseconds when the host
+     * answers, and says what came back.
+     */
+    private Button revalidateButton(SecurityDataService data, AuthenticationContext authentication) {
+        var revalidate = css(new Button(VaadinIcon.REFRESH.create()), "diagnostics-revalidate");
+        revalidate.addThemeVariants(ButtonVariant.TERTIARY, ButtonVariant.SMALL);
+        revalidate.setAriaLabel(getTranslation("diagnostics.data.revalidate"));
+        revalidate.setTooltipText(getTranslation("diagnostics.data.revalidate"));
+        revalidate.setDisableOnClick(true);
+        revalidate.addClickListener(click -> {
+            try {
+                LOG.info("Data revalidation asked by {}", authentication.getPrincipalName().orElse("?"));
+                data.revalidateAll().ifPresentOrElse(
+                        at -> notice(getTranslation("diagnostics.data.revalidate.done", AT.format(at)),
+                                NotificationVariant.SUCCESS),
+                        () -> notice(getTranslation("diagnostics.data.revalidate.failed"),
+                                NotificationVariant.ERROR));
+            } finally {
+                revalidate.setEnabled(true);
+            }
+        });
+        return revalidate;
     }
 
     private Section policyPanel(CspViolations violations, CardWidget widget) {

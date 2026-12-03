@@ -48,7 +48,7 @@ One class talks HTTP, `PagesClient` in `data`, built on Spring's `RestClient`. E
 
 ### The refresh signal
 
-`DataRefreshSignal` holds the newest `generated_at` as a `SharedValueSignal`. A scheduled task revalidates the index every 15 minutes, `securitystatus.pages.revalidate-every=PT15M`, and when `generated_at` moves, every session's measured chip and home cards update without a reload. This is the application's one live surface and the reason shared signals are claimed by epic 02: the data changes nightly underneath long lived tabs, and the current static pages simply go stale.
+`DataRefreshSignal` holds the newest `generated_at` as a `SharedValueSignal`. A scheduled task revalidates the index every 15 minutes, `securitystatus.pages.revalidate-every=PT15M`, and when `generated_at` moves, every session's measured chip and home cards update without a reload. The team can also make every cached document due at once from `/diagnostics`, for a document corrected without a new `generated_at`, D-299. This is the application's one live surface and the reason shared signals are claimed by epic 02: the data changes nightly underneath long lived tabs, and the current static pages simply go stale.
 
 ## What the machine files are
 

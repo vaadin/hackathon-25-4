@@ -10,6 +10,8 @@ The view that proves the 25.4 lifecycle events on real traffic. The contract is 
 - A singleton holds the counters as signals: per route template, the first 100 routes and then "Other routes", and requests by the minute they ended in, 60 minutes kept. The policy violations tail is a ring of its own, 100 kept. Nothing persists.
 - `/diagnostics`, role `SECURITY`: navigation outcomes per route, request timing summary, sessions now, the CSP tail, and the reader's own extended client details through the typed accessors. All bound, all live. Each is a card on a `Dashboard`: Edit cards lets the reader move, resize and remove cards, Add a card brings a removed one back, Restore the default cards puts the five back in their order, and the browser remembers the arrangement in local storage, P-19, D-232. The board is the commercial Dashboard, D-232. The default cards, in order and width: Navigations 2, Requests 2, Sessions 1, Your browser 1, Policy violations 2, each one row tall. Above them a line says "Counting started X, at T UTC, when the application started. Nothing here is stored: a restart sets every number back to zero." Requests says what is kept per request: "Kept per request: the minute it ended in, how long it took, whether it failed and the kind of handler that answered it. No address, header, body, session or user is recorded."
 
+- The Sessions card ends with the data in use: "The data in use was measured at T UTC.", with an icon button beside it whose tooltip reads "Revalidate the data now". The button asks GitHub Pages again for every document read so far, through `SecurityDataService.revalidateAll()`, and says what came back: "Data revalidated. The index in use was measured at T UTC." or "GitHub Pages could not be reached. The cached data keeps answering." Who pressed it is logged, D-299.
+
 ## Edge cases
 
 | Scenario | Behaviour |
@@ -27,6 +29,10 @@ The view that proves the 25.4 lifecycle events on real traffic. The contract is 
 ### AC2: The view is live
 - [x] A navigation in session two moves the numbers in session one without a reload
 
+### AC3: The data can be asked for again, D-299
+- [x] The button reads a document corrected without a new `generated_at`
+- [x] Against a dead publisher it says so and every answer stays
+
 ## Test cases
 
 | Id | Given | When | Then | Tier | Verified by |
@@ -35,6 +41,8 @@ The view that proves the 25.4 lifecycle events on real traffic. The contract is 
 | DIA-02 | Two sessions | Session two navigates | Session one's numbers move | browserless | `DiagnosticsBrowserlessTest` |
 | DIA-04 | A fresh browser | Opening the view | The five cards in the default order | browserless | `DiagnosticsBrowserlessTest` |
 | DIA-05 | A remembered layout, partly unreadable | Opening the view | The readable cards come back, the rest left out | browserless | `DiagnosticsBrowserlessTest` |
+| DIA-07 | A version document corrected upstream, the index unmoved | Revalidate the data now | The success notice, and the next read answers the corrected document | browserless | `DiagnosticsBrowserlessTest` |
+| DIA-08 | A dead publisher and a warm cache | Revalidate the data now | The failure notice, and the cached index still answers | browserless | `DiagnosticsBrowserlessTest` |
 | DIA-06 | A guest asking for a team page | The navigation ends | Counted as Refused | browserless | `DiagnosticsBrowserlessTest` |
 
 ## Still open

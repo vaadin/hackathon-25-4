@@ -123,7 +123,7 @@ class ShellBrowserlessTest extends SpringBrowserlessTest {
             dataRefresh.publish(Instant.parse("2026-11-19T03:15:00Z"));
             runPendingSignalsTasks();
 
-            assertThat($(Badge.class).withClassName("measured-chip").single().getText()).isEqualTo("Measured 2026-11-19");
+            assertThat($(Badge.class).withClassName("measured-chip").single().getText()).isEqualTo("Measured 2026-11-19 03:15 UTC");
         } finally {
             fixtures.restore();
         }
@@ -133,7 +133,7 @@ class ShellBrowserlessTest extends SpringBrowserlessTest {
     void measured_chip_shows_the_generated_at_of_the_index_that_was_read() {
         navigate(HomeView.class);
 
-        assertThat($(Badge.class).withClassName("measured-chip").single().getText()).isEqualTo("Measured 2026-11-21");
+        assertThat($(Badge.class).withClassName("measured-chip").single().getText()).isEqualTo("Measured 2026-11-21 10:13 UTC");
     }
 
     private static String documentTitle() {

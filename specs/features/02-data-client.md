@@ -11,6 +11,7 @@ The one place that talks to GitHub Pages, the cache in front of it, the read mod
 - Single flight per path. Twenty sessions asking for a cold index cause one fetch.
 - Stale over error: a failed refresh keeps the last good answer and the `generated_at` chip tells the truth about its age. A cold cache with no network renders the one unreachable sentence.
 - `DataRefreshSignal` holds the newest `generated_at` as a shared signal. A scheduled revalidation every 15 minutes moves it when the index moved, and moving it invalidates the per version and per CVE entries.
+- `SecurityDataService.revalidateAll()` makes every cached document due, whatever its age and whether the index moved, for a document corrected on the site without a new `generated_at`. The index is asked at once, the rest with their `ETag` when next read, and nothing is dropped, D-299. The team reaches it from `/diagnostics`.
 - Read models per `01-domain-model.md`, Jackson, unknown fields ignored, `VersionNumber` for every version comparison.
 - The exports passthrough streams `exports/<version>.<ext>` through the `Download` API with the correct content type and disposition, no buffering of the whole body.
 
@@ -52,6 +53,8 @@ The one place that talks to GitHub Pages, the cache in front of it, the read mod
 | DAT-05 | Two sessions open | The fixture's `generated_at` moves | Both measured chips update | browserless | `RefreshBroadcastBrowserlessTest` |
 | DAT-06 | The version fixture with absent workaround fields | Mapping | The record reports absent, not empty | unit | `ReadModelTest` |
 | DAT-07 | Versions 24.2, 24.10, 24.9.21 | Sorting | Numeric order, not string order | unit | `VersionNumberTest` |
+| DAT-09 | A warm cache and a version document corrected upstream, the index unmoved | Revalidating everything | The next read answers the corrected document, the index answered 304 | unit | `PagesCacheTest` |
+| DAT-10 | A warm cache and a dead upstream | Revalidating everything | Answered empty, and every cached answer stays | unit | `PagesCacheTest` |
 | DAT-08 | A request for an export file | Downloading | The bytes stream with the upstream content type and a disposition naming the file | testbench | `ExportsProxyIT` |
 
 ## Still open

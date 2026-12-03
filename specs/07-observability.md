@@ -17,7 +17,7 @@ Counters live in a singleton holding signals, ring buffered, never persisted. Re
 
 ## The diagnostics view
 
-`/diagnostics`, role `SECURITY`. A board of five cards on the commercial `Dashboard`, D-232: navigations by route and outcome, request timings, sessions now with the data's age, the reader's browser, and policy violations. Edit cards moves, resizes and removes them, Add a card brings a removed one back, Restore the default cards puts the five back, and the arrangement is kept in the browser's local storage. Every card is bound to a shared signal. Everything updates live through the signals, no refresh button, because a diagnostics view with a refresh button is a screenshot.
+`/diagnostics`, role `SECURITY`. A board of five cards on the commercial `Dashboard`, D-232: navigations by route and outcome, request timings, sessions now with the data's age, the reader's browser, and policy violations. Edit cards moves, resizes and removes them, Add a card brings a removed one back, Restore the default cards puts the five back, and the arrangement is kept in the browser's local storage. Every card is bound to a shared signal. Everything updates live through the signals, no refresh button, because a diagnostics view with a refresh button is a screenshot. The one button that asks for something again asks the publisher for the data, not the view for its numbers: Revalidate the data now, in the Sessions card, D-299.
 
 Extended client details, typed in 25.4, are shown for the reader's own session: timezone, pixel ratio, viewport. One session's facts, to prove the API, not a fleet view.
 

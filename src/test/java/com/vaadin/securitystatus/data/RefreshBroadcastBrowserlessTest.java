@@ -55,16 +55,16 @@ class RefreshBroadcastBrowserlessTest {
         first.navigate(HomeView.class);
         second.navigate(HomeView.class);
         assertThat(first.getUI().getSession()).isNotSameAs(second.getUI().getSession());
-        assertThat(chip(first)).isEqualTo("Measured 2026-11-21");
-        assertThat(chip(second)).isEqualTo("Measured 2026-11-21");
+        assertThat(chip(first)).isEqualTo("Measured 2026-11-21 10:13 UTC");
+        assertThat(chip(second)).isEqualTo("Measured 2026-11-21 10:13 UTC");
 
         fixtures.moveGeneratedAt(Instant.parse("2026-11-22T03:17:42Z"));
         fixtures.revalidate();
         first.runPendingSignalsTasks();
         second.runPendingSignalsTasks();
 
-        assertThat(chip(first)).isEqualTo("Measured 2026-11-22");
-        assertThat(chip(second)).isEqualTo("Measured 2026-11-22");
+        assertThat(chip(first)).isEqualTo("Measured 2026-11-22 03:17 UTC");
+        assertThat(chip(second)).isEqualTo("Measured 2026-11-22 03:17 UTC");
     }
 
     // DAT-05
@@ -99,7 +99,7 @@ class RefreshBroadcastBrowserlessTest {
         fixtures.revalidate();
         window.runPendingSignalsTasks();
 
-        assertThat(chip(window)).isEqualTo("Measured 2026-11-21");
+        assertThat(chip(window)).isEqualTo("Measured 2026-11-21 10:13 UTC");
         assertThat(newestReleases(window)).hasSize(9);
     }
 

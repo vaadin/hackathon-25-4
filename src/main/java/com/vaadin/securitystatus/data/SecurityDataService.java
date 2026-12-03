@@ -143,6 +143,37 @@ public class SecurityDataService {
         }
     }
 
+    /**
+     * Asks the publisher again for every document read so far, whatever its
+     * age, for a document corrected on the site without a new
+     * {@code generated_at}, D-299. Every entry becomes due and is asked with
+     * its {@code ETag}, the index now and the rest when next read, the
+     * advisories in the background. Nothing is dropped, so a publisher that
+     * cannot be reached leaves the cached answers in place.
+     *
+     * @return the {@code generated_at} of the index the publisher answered,
+     *         empty when it could not be reached
+     */
+    public Optional<Instant> revalidateAll() {
+        cache.expireAll();
+        try {
+            CasesIndex index = cache.revalidate(INDEX, CasesIndex.class, INDEX_FRESH_FOR)
+                    .orElseThrow(() -> new DataUnreachableException(INDEX, null));
+            if (!cache.reachable()) {
+                return Optional.empty();
+            }
+            if (noteGeneratedAt(index)) {
+                refresh.publish(index.generatedAt());
+            } else {
+                warmAdvisories(index);
+            }
+            return Optional.of(index.generatedAt());
+        } catch (DataUnreachableException failure) {
+            LOG.debug("Nothing to revalidate against", failure);
+            return Optional.empty();
+        }
+    }
+
     /** True when this index carries another {@code generated_at} than the last one seen. */
     private boolean noteGeneratedAt(CasesIndex index) {
         // Trusted as it comes, backwards too: the pipeline owns the clock.

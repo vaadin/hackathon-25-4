@@ -28,6 +28,13 @@
     gap: 0.25rem;
 }
 
+/* The data's age with the button that asks for it again beside it, D-299. */
+.diagnostics-data-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
 /* The cards stand out from the page, which is a surface already. */
 .diagnostics-board vaadin-dashboard-widget {
     background-color: var(--vaadin-background-container-strong);

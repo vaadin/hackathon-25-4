@@ -30,10 +30,14 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Section;
 import com.vaadin.flow.component.html.TableRow;
 import com.vaadin.flow.component.menubar.MenuBar;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.router.AccessDeniedException;
 import com.vaadin.flow.router.NavigationEndedEvent;
 import com.vaadin.flow.router.NotFoundException;
 import com.vaadin.securitystatus.Application;
+import com.vaadin.securitystatus.data.FixturePages;
+import com.vaadin.securitystatus.data.SecurityDataService;
+import com.vaadin.securitystatus.data.VersionNumber;
 import com.vaadin.securitystatus.security.CspViolations;
 import com.vaadin.securitystatus.security.Roles;
 import com.vaadin.securitystatus.team.diagnostics.DiagnosticsCounters.Navigations;
@@ -64,6 +68,12 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
 
     @Autowired
     CspViolations violations;
+
+    @Autowired
+    SecurityDataService data;
+
+    @Autowired
+    FixturePages fixtures;
 
     // DIA-01 and AC1
 
@@ -249,6 +259,45 @@ class DiagnosticsBrowserlessTest extends SpringBrowserlessTest {
     private RouteCount count(String route) {
         return counters.navigations().peek().routes().stream().filter(count -> count.route().equals(route))
                 .findFirst().orElse(new RouteCount(route, 0, 0, 0, 0, 0, 0, 0));
+    }
+
+    // DIA-07 and DIA-08, D-299
+
+    @Test
+    void the_revalidate_button_reads_a_document_corrected_without_a_new_generated_at() {
+        String version = "cases/v/24.9.21.json";
+        assertThat(data.version(VersionNumber.of("24.9.21")).orElseThrow().findings()).isEqualTo(135);
+        try {
+            fixtures.transport().replace(version,
+                    fixtures.transport().fixture(version).replace("\"findings\":135", "\"findings\":134"));
+            navigate(DiagnosticsView.class);
+
+            test($(Button.class).withClassName("diagnostics-revalidate").single()).click();
+
+            assertThat(test($(Notification.class).last()).getText())
+                    .isEqualTo("Data revalidated. The index in use was measured at 2026-11-21 10:13:39 UTC.");
+            assertThat(data.version(VersionNumber.of("24.9.21")).orElseThrow().findings()).isEqualTo(134);
+            assertThat($(Button.class).withClassName("diagnostics-revalidate").single().isEnabled()).isTrue();
+        } finally {
+            fixtures.restore();
+        }
+    }
+
+    @Test
+    void the_revalidate_button_against_a_dead_publisher_says_so_and_keeps_the_data() {
+        data.index();
+        try {
+            fixtures.transport().goDown();
+            navigate(DiagnosticsView.class);
+
+            test($(Button.class).withClassName("diagnostics-revalidate").single()).click();
+
+            assertThat(test($(Notification.class).last()).getText())
+                    .isEqualTo("GitHub Pages could not be reached. The cached data keeps answering.");
+            assertThat(data.index().generatedAt()).isEqualTo(FixturePages.PINNED_GENERATED_AT);
+        } finally {
+            fixtures.restore();
+        }
     }
 
     private Section panel(String name) {

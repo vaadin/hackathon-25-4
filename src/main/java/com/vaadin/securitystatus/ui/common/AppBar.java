@@ -5,6 +5,7 @@ import static com.vaadin.securitystatus.ui.common.Parts.decorative;
 
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -41,7 +42,9 @@ public final class AppBar extends Composite<Header> {
 
     static final String VAADIN_HOME = "https://vaadin.com";
 
-    private static final DateTimeFormatter MEASURED_DATE = DateTimeFormatter.ISO_LOCAL_DATE.withZone(ZoneOffset.UTC);
+    private static final DateTimeFormatter MEASURED_DATE = new DateTimeFormatterBuilder()
+            .append(DateTimeFormatter.ISO_LOCAL_DATE).appendLiteral(' ').appendPattern("HH:mm").toFormatter()
+            .withZone(ZoneOffset.UTC);
 
     private final Breadcrumbs breadcrumbs = new Breadcrumbs(Breadcrumbs.Mode.MANUAL);
     private final boolean customer;
