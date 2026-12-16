@@ -7,7 +7,7 @@ A rebuild of Vaadin's two security status pages on Vaadin 25.4, built specificat
 
 ## Where the application lives now
 
-The application, its specifications and its full history moved to the `security-status-app` branch of vaadin/cve-status, where its development continues: https://github.com/vaadin/cve-status/tree/security-status-app
+The application, its specifications and its full history is at [vaadin/cve-status](https://github.com/vaadin/cve-status/tree/security-status-app), where its development continues.
 
 That repository is private. This branch keeps only what the hackathon produced for Vaadin: the issues below.
 
